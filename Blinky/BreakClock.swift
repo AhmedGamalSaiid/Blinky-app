@@ -1,0 +1,102 @@
+import Foundation
+
+/// The 20-20-20 cycle as pure logic: fed elapsed time and idle time, it says when to warn and when a break is due.
+/// No timers or clocks inside, so tests can drive it.
+struct BreakClock {
+    enum Event: Equatable { case warning, breakDue(long: Bool), cameBack }
+
+    var interval: TimeInterval { didSet { remaining = min(remaining, interval) } }
+    var warningLead: TimeInterval = 10
+    var longBreakEvery: TimeInterval = 2 * 60 * 60
+    var idleLimit: TimeInterval = 5 * 60
+
+    private(set) var remaining: TimeInterval
+    private(set) var activeSinceLongBreak: TimeInterval = 0
+    private(set) var isIdle = false
+    private var warned = false
+
+    init(interval: TimeInterval) {
+        self.interval = interval
+        remaining = interval
+    }
+
+    /// How far through the current cycle we are, 0...1. Drives the sleepy menu bar eye.
+    var progress: Double { min(1, max(0, 1 - remaining / interval)) }
+
+    mutating func advance(by dt: TimeInterval, idle: TimeInterval, longBreaks: Bool = true) -> Event? {
+        if idle >= idleLimit {
+            isIdle = true
+            return nil
+        }
+        if isIdle {
+            isIdle = false
+            restartFresh()
+            return .cameBack
+        }
+        remaining -= dt
+        activeSinceLongBreak += dt
+        if remaining <= 0 { return .breakDue(long: longBreaks && activeSinceLongBreak >= longBreakEvery) }
+        if !warned && remaining <= warningLead {
+            warned = true
+            return .warning
+        }
+        return nil
+    }
+
+    /// After sleep, lock or 5+ idle minutes the eyes already rested, so both counters start over.
+    mutating func restartFresh() {
+        startCycle()
+        activeSinceLongBreak = 0
+    }
+
+    mutating func startCycle(length: TimeInterval? = nil) {
+        remaining = length ?? interval
+        warned = false
+    }
+
+    mutating func finishBreak(long: Bool) {
+        startCycle()
+        if long { activeSinceLongBreak = 0 }
+    }
+}
+
+struct Streak: Equatable {
+    var days = 0
+    var lastDay: Date?
+
+    /// A day counts once you finish at least one break. Kind on purpose.
+    mutating func record(_ date: Date, calendar: Calendar = .current) {
+        let today = calendar.startOfDay(for: date)
+        if let lastDay {
+            let gap = calendar.dateComponents([.day], from: lastDay, to: today).day ?? 0
+            if gap == 0 { return }
+            days = gap == 1 ? days + 1 : 1
+        } else {
+            days = 1
+        }
+        lastDay = today
+    }
+
+    func current(on date: Date, calendar: Calendar = .current) -> Int {
+        guard let lastDay else { return 0 }
+        let gap = calendar.dateComponents([.day], from: lastDay, to: calendar.startOfDay(for: date)).day ?? 0
+        return gap <= 1 ? days : 0
+    }
+
+    static func title(for days: Int) -> String {
+        switch days {
+        case 14...: String(localized: "Legendary Far-Looker")
+        case 3...: String(localized: "Eye Ninja")
+        default: String(localized: "Casual Blinker")
+        }
+    }
+
+    static func load(_ d: UserDefaults = .standard) -> Streak {
+        Streak(days: d.integer(forKey: "streakDays"), lastDay: d.object(forKey: "streakLastDay") as? Date)
+    }
+
+    func save(_ d: UserDefaults = .standard) {
+        d.set(days, forKey: "streakDays")
+        d.set(lastDay, forKey: "streakLastDay")
+    }
+}

@@ -1,0 +1,198 @@
+<div align="center">
+
+<img src="screenshots/appicon.png" width="128" alt="Blinky app icon">
+
+# Blinky
+
+**A tiny macOS menu bar buddy that reminds you to rest your eyes.**
+
+Every 20 minutes, look at something 20 feet (6 m) away for 20 seconds.
+Blinky gets sleepier as your break gets closer, then gives you a calm break with a joke.
+
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue) ![Swift](https://img.shields.io/badge/Swift-SwiftUI-orange) ![Privacy](https://img.shields.io/badge/no%20tracking-no%20network-green)
+
+<img src="screenshots/break.png" width="720" alt="Blinky break screen">
+
+</div>
+
+---
+
+## ✨ What it does
+
+- 👁️ **Lives in your menu bar** and shows the minutes left until your next break.
+- 😴 **Gets sleepier** as the break gets closer, so you see it coming.
+- 🔔 **Warns you 10 seconds before** a break with a little peek under the menu bar.
+- 🌫️ **Calm break screen** on every display: blurred background, countdown ring and a random joke.
+- 🧘 **Stretch break** of 5 minutes after every 2 hours of screen time.
+- 🎬 **Never interrupts** full-screen video, slideshows or calls (Zoom, Teams, FaceTime, Webex, Slack).
+- ⏸️ **Pauses by itself** when your Mac sleeps, the screen locks, or you step away for 5 minutes.
+- 🔒 **Private**: no account, no tracking, no internet. Everything stays on your Mac.
+
+## 📸 Screenshots
+
+| Menu bar | Heads-up before a break |
+|:---:|:---:|
+| <img src="screenshots/menubar.png" width="160"> | <img src="screenshots/warning.png" width="360"> |
+
+| Stretch break | Break finished |
+|:---:|:---:|
+| <img src="screenshots/stretch.png" width="380"> | <img src="screenshots/done.png" width="380"> |
+
+| Settings | Welcome screen |
+|:---:|:---:|
+| <img src="screenshots/settings.png" width="380"> | <img src="screenshots/onboarding1.png" width="380"> |
+
+The menu bar icon slowly falls asleep as the break gets closer:
+
+<img src="screenshots/menuicon-0.png" height="28"> <img src="screenshots/menuicon-1.png" height="28"> <img src="screenshots/menuicon-2.png" height="28"> <img src="screenshots/menuicon-3.png" height="28"> <img src="screenshots/menuicon-4.png" height="28">
+
+---
+
+## 💻 Install on your Mac
+
+You need:
+
+- A Mac with **macOS 14 (Sonoma) or newer**
+- **Xcode 16 or newer**, free from the [Mac App Store](https://apps.apple.com/app/xcode/id497799835)
+
+### Option 1: The easy way (Xcode)
+
+1. Download the code: click the green **Code** button on this page, then **Download ZIP**, and unzip it.
+   Or, if you use Git:
+   ```bash
+   git clone https://github.com/AhmedGamalSaiid/Blinky-app.git
+   ```
+2. Double-click **`Blinky.xcodeproj`** to open it in Xcode.
+3. Press **▶ Run** (or `⌘ R`).
+4. Blinky's eye appears in your menu bar. Done! 🎉
+
+### Option 2: Terminal (install into Applications)
+
+Open **Terminal**, then run these one by one:
+
+```bash
+git clone https://github.com/AhmedGamalSaiid/Blinky-app.git
+```
+
+```bash
+cd Blinky-app
+```
+
+```bash
+xcodebuild -project Blinky.xcodeproj -scheme Blinky -configuration Release -derivedDataPath build build
+```
+
+```bash
+cp -R build/Build/Products/Release/Blinky.app /Applications/
+```
+
+```bash
+open /Applications/Blinky.app
+```
+
+> **Tip:** If `xcodebuild` complains about "Command Line Tools", run this once and try again:
+> ```bash
+> sudo xcode-select -s /Applications/Xcode.app
+> ```
+
+### Start Blinky automatically
+
+Open Blinky's **Settings** from the menu bar and turn on **Launch at login**.
+This works best when the app is in your **Applications** folder.
+
+---
+
+## 🧭 How to use it
+
+1. **Just work.** Blinky counts only your *active* screen time.
+2. **When the break starts**, look out of a window or across the room for 20 seconds.
+   The break closes by itself.
+3. **Busy right now?** Click **Snooze 5 min**, or **Skip**, or press **Esc**.
+4. **Click the eye in the menu bar** to see the time left and your streak, **Start break now**,
+   **Pause** (30 minutes, 1 hour, or until resumed), or open **Settings**.
+
+### Settings
+
+- ⏱️ Change how often breaks happen and how long they last.
+- 🔊 Chime at the start and end of a break.
+- 🔔 Heads-up 10 seconds before, stretch break every 2 hours, daily streak: each can be turned off.
+- 🎩 **Serious mode** turns off all the jokes.
+- 🚀 Launch at login.
+
+Blinky also follows your Mac's light/dark mode, accent color, **Reduce Motion** and **VoiceOver**.
+
+---
+
+## ❓ FAQ
+
+**Does it collect any data?**
+No. Blinky has no network access. Your settings and streak are saved only on your Mac.
+
+**Will it pop up during a meeting or a movie?**
+No. During full-screen video, slideshows or calls it sends one quiet notification instead.
+
+**How do I quit it?**
+Click the eye in the menu bar and choose **Quit Blinky** (or press `⌘ Q`).
+
+**How do I uninstall it?**
+Quit Blinky and drag **Blinky.app** from **Applications** to the Trash.
+
+---
+
+## 🛠️ For developers
+
+<details>
+<summary>Tests, project layout, jokes and videos</summary>
+
+### Run the tests
+
+```bash
+xcodebuild -project Blinky.xcodeproj -scheme Blinky -derivedDataPath build test
+```
+
+The tests cover the timer logic (warning, break, idle pause, stretch break, snooze), the streak,
+and that every message stays one short line.
+
+### Edit the jokes
+
+Everything Blinky says is in [`Blinky/Messages.swift`](Blinky/Messages.swift). Keep each line short and kind;
+a test checks the length.
+
+### Project layout
+
+| Path | What it is |
+|---|---|
+| `Blinky/BreakClock.swift` | Timer and streak logic (unit tested) |
+| `Blinky/AppModel.swift` | The app's brain: tick, sleep/lock/idle, breaks, snooze, sounds |
+| `Blinky/FocusGuard.swift` | Detects full-screen video, slideshows and calls |
+| `Blinky/BlinkyView.swift` | The mascot (drawn in code) and the menu bar icon |
+| `Blinky/Overlay.swift` | Break overlay and the heads-up bubble |
+| `Blinky/SettingsView.swift` | Settings, onboarding, launch at login |
+| `Blinky/Messages.swift` | Every line of text |
+| `BlinkyTests/` | Unit tests |
+| `video/` | Remotion project for the onboarding and promo videos |
+| `tools/` | App icon renderer and screenshot script |
+
+### Videos (Remotion)
+
+```bash
+cd video && npm install && npm run render
+```
+
+### Screenshots and app icon
+
+```bash
+tools/screenshots.sh
+```
+
+`tools/render-icon.sh` redraws the app icon from the mascot's drawing code.
+
+</details>
+
+---
+
+<div align="center">
+
+Made with 💙 for tired eyes.
+
+</div>

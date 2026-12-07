@@ -1,0 +1,8 @@
+build/
+video/node_modules/
+video/out/
+video/public/fonts/
+.DS_Store
+xcuserdata/
+# thmanyah font license forbids redistributing the files; they ship only inside the built app.
+Blinky/Fonts/
