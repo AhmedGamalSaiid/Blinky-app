@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")/.."
 OUT=Blinky/Assets.xcassets/AppIcon.appiconset
 TMP=$(mktemp -d)
-xcrun swiftc -parse-as-library -O Blinky/BlinkyView.swift tools/render-icon.swift -o "$TMP/render"
+xcrun swiftc -parse-as-library -O Blinky/Theme.swift Blinky/BlinkyView.swift tools/render-icon.swift -o "$TMP/render"
 "$TMP/render" "$TMP/icon.png"
 for s in 16 32 128 256 512; do
   sips -z $s $s "$TMP/icon.png" --out "$OUT/icon_${s}@1x.png" >/dev/null
