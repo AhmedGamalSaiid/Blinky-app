@@ -106,4 +106,12 @@ struct MessagesTests {
         }
         #expect(Set(Messages.breaks).count == Messages.breaks.count)
     }
+
+    @Test func everyLineHasArabic() throws {
+        let ar = try #require(Bundle.main.path(forResource: "ar", ofType: "lproj").flatMap(Bundle.init(path:)))
+        let all = Messages.breaks + Messages.stretches + Messages.snoozes + Messages.done
+        let arabic = all.map { ar.localizedString(forKey: $0, value: nil, table: nil) }
+        for (en, line) in zip(all, arabic) { #expect(line != en, "No Arabic for: \(en)") }
+        #expect(Set(arabic).count == arabic.count)
+    }
 }

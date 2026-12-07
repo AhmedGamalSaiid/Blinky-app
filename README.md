@@ -26,6 +26,7 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 - 🧘 **Stretch break** of 5 minutes after every 2 hours of screen time.
 - 🎬 **Never interrupts** full-screen video, slideshows or calls (Zoom, Teams, FaceTime, Webex, Slack).
 - ⏸️ **Pauses by itself** when your Mac sleeps, the screen locks, or you step away for 5 minutes.
+- 🌍 **English and Arabic**: follows your Mac's language (or set it per app in System Settings › General › Language & Region). Arabic is right-to-left and uses the thmanyah sans typeface.
 - 🔒 **Private**: no account, no tracking, no internet. Everything stays on your Mac.
 
 ## 📸 Screenshots
@@ -156,7 +157,12 @@ and that every message stays one short line.
 ### Edit the jokes
 
 Everything Blinky says is in [`Blinky/Messages.swift`](Blinky/Messages.swift). Keep each line short and kind;
-a test checks the length.
+a test checks the length. Arabic translations live in [`Blinky/Localizable.xcstrings`](Blinky/Localizable.xcstrings);
+a test fails if a joke has no Arabic version.
+
+The Arabic font files go in `Blinky/Fonts/` (`thmanyahsans-Regular/Medium/Bold.otf`). Their license allows shipping
+them inside the app but not redistributing the files, so they are git-ignored; without them Arabic falls back to the
+system font.
 
 ### Project layout
 
@@ -169,6 +175,8 @@ a test checks the length.
 | `Blinky/Overlay.swift` | Break overlay and the heads-up bubble |
 | `Blinky/SettingsView.swift` | Settings, onboarding, launch at login |
 | `Blinky/Messages.swift` | Every line of text |
+| `Blinky/Localizable.xcstrings` | Arabic translations |
+| `Blinky/Typography.swift` | Arabic font, right-to-left and digits |
 | `BlinkyTests/` | Unit tests |
 | `video/` | Remotion project for the onboarding and promo videos |
 | `tools/` | App icon renderer and screenshot script |

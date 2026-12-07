@@ -37,7 +37,7 @@ struct SettingsView: View {
             preview
         }
         .frame(height: 480)
-        .font(Font.arabicBody)
+        .blinkyLanguage()
         .onChange(of: serious) { sample = Say.breakTitle(long: false) }
         .onChange(of: sound) { if sound { NSSound(named: "ChimeStart")?.play() } }
     }
@@ -168,7 +168,7 @@ struct OnboardingView: View {
             .padding(20)
         }
         .frame(width: 560, height: 560)
-        .font(Font.arabicBody)
+        .blinkyLanguage()
         .task { notifications = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus }
     }
 

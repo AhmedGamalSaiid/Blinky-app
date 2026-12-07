@@ -23,6 +23,26 @@ extension Font {
         isArabic ? .custom(thmanyah(weight), size: size) : .system(size: size, weight: weight, design: design)
     }
 
-    /// Default for views that don't set a font (Form rows): Arabic only, so English stays untouched.
+    /// Default for views that don't set a font: Arabic only, so English stays untouched.
     static var arabicBody: Font? { isArabic ? .custom(thmanyah(.regular), size: 13) : nil }
+}
+
+extension Locale {
+    /// In Arabic, Latin digits, matching the numbers written in the translations.
+    static let blinky: Locale = {
+        guard Font.isArabic else { return .current }
+        var c = Locale.Components(locale: .current)
+        c.languageComponents = .init(identifier: "ar")
+        c.numberingSystem = "latn"
+        return Locale(components: c)
+    }()
+}
+
+extension View {
+    /// Root of every Blinky window: SwiftUI doesn't pick up right-to-left on its own in these hosted windows.
+    func blinkyLanguage() -> some View {
+        environment(\.locale, .blinky)
+            .environment(\.layoutDirection, Font.isArabic ? .rightToLeft : .leftToRight)
+            .font(Font.arabicBody)
+    }
 }

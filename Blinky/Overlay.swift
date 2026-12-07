@@ -22,7 +22,7 @@ final class OverlayController {
             blur.material = .fullScreenUI
             blur.blendingMode = .behindWindow
             blur.state = .active
-            let host = NSHostingView(rootView: OverlayView(model: model))
+            let host = NSHostingView(rootView: OverlayView(model: model).blinkyLanguage())
             host.frame = blur.bounds
             host.autoresizingMask = [.width, .height]
             blur.addSubview(host)
@@ -161,7 +161,7 @@ final class PeekController {
 
     func show(_ text: String, for seconds: Double = 3.5) {
         hide(animated: false)
-        let host = NSHostingView(rootView: PeekView(text: text))
+        let host = NSHostingView(rootView: PeekView(text: text).blinkyLanguage())
         let size = host.fittingSize
         let panel = NSPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.isOpaque = false

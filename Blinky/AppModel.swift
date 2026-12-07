@@ -108,7 +108,7 @@ final class AppModel {
 
     var statusLine: String {
         if let pausedUntil {
-            return pausedUntil == .distantFuture ? String(localized: "Paused") : String(localized: "Paused until \(pausedUntil.formatted(date: .omitted, time: .shortened))")
+            return pausedUntil == .distantFuture ? String(localized: "Paused") : String(localized: "Paused until \(pausedUntil.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .blinky)))")
         }
         if clock.isIdle { return String(localized: "Waiting for you to come back") }
         return String(localized: "Next break in \(OverlayView.clock(clock.remaining, long: true))")
@@ -250,10 +250,10 @@ final class AppModel {
     }
 
     private func refreshMenuText() {
-        let text = isPaused || clock.isIdle ? "" : String(localized: "\(Int((clock.remaining / 60).rounded(.up)))m")
+        let text = isPaused || clock.isIdle ? "" : String(localized: "\(Int((clock.remaining / 60).rounded(.up)))m", locale: .blinky)
         if text != menuBarText { menuBarText = text }
         let days = Prefs.streaks ? Streak.load().current(on: Date()) : 0
-        let line = days > 0 ? String(localized: "\(Streak.title(for: days)): \(days)-day streak") : nil
+        let line = days > 0 ? String(localized: "\(Streak.title(for: days)): \(days)-day streak", locale: .blinky) : nil
         if line != streakLine { streakLine = line }
     }
 

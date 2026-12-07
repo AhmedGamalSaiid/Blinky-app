@@ -1,0 +1,1300 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@: %lld-day streak": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %#@days@"
+          },
+          "substitutions": {
+            "days": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "يوم واحد متتالٍ"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "يومان متتاليان"
+                    }
+                  },
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أيام متتالية"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومًا متتاليًا"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم متتالٍ"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld minutes": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld دقيقة"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "دقيقة واحدة"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "دقيقتان"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld دقائق"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld دقيقة"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld دقيقة"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld seconds": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ثانية"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ثانية واحدة"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ثانيتان"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ثوانٍ"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ثانية"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ثانية"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld seconds left": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "انتهى الوقت"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "بقيت ثانية واحدة"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "بقيت ثانيتان"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "بقيت %lld ثوانٍ"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "بقيت %lld ثانية"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "بقيت %lld ثانية"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lldm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld د"
+          }
+        }
+      }
+    },
+    "20 minutes (recommended)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 دقيقة (موصى به)"
+          }
+        }
+      }
+    },
+    "20 seconds (recommended)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 ثانية (موصى به)"
+          }
+        }
+      }
+    },
+    "A quiet heads-up instead of interrupting a video, slideshow or call.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيه هادئ بدلًا من مقاطعة فيديو أو عرض تقديمي أو مكالمة."
+          }
+        }
+      }
+    },
+    "Again? Blinky is writing this down.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرة أخرى؟ بلينكي يدوّن ذلك."
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السماح"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسموح"
+          }
+        }
+      }
+    },
+    "An eye break is due. Look away for 20 seconds when you can.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حان موعد استراحة العينين. أبعد نظرك 20 ثانية حين تستطيع."
+          }
+        }
+      }
+    },
+    "Another one": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "واحدة أخرى"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رجوع"
+          }
+        }
+      }
+    },
+    "Big stretch, big yawn, tiny walk. Go.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمدد كبير، تثاؤب كبير، مشية صغيرة. هيا."
+          }
+        }
+      }
+    },
+    "Blink a few times. Your eyes will throw a tiny party.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارمش عدة مرات، وستقيم عيناك حفلة صغيرة."
+          }
+        }
+      }
+    },
+    "Blink slowly, like a cat who knows things.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارمش ببطء، مثل قطة تعرف أسرارًا."
+          }
+        }
+      }
+    },
+    "Blink! Your eyeballs aren't screensavers.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارمش! عيناك ليستا شاشة توقف."
+          }
+        }
+      }
+    },
+    "Blinky Settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات بلينكي"
+          }
+        }
+      }
+    },
+    "Blinky didn't want to interrupt. Look away for a moment when you can.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُرِد بلينكي مقاطعتك. أبعد نظرك عن الشاشة لحظة حين تستطيع."
+          }
+        }
+      }
+    },
+    "Blinky promises not to be clingy.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلينكي يعدك بألا يكون ثقيلًا عليك."
+          }
+        }
+      }
+    },
+    "Blinky respects the hustle. Your eyes filed a small complaint.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلينكي يقدّر اجتهادك، لكن عينيك قدّمتا شكوى صغيرة."
+          }
+        }
+      }
+    },
+    "Both optional. Blinky works fine without them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلاهما اختياري، وبلينكي يعمل جيدًا بدونهما."
+          }
+        }
+      }
+    },
+    "Break complete.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت الاستراحة."
+          }
+        }
+      }
+    },
+    "Break complete. Blinky is proud of you.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت الاستراحة. بلينكي فخور بك."
+          }
+        }
+      }
+    },
+    "Break in 10 seconds.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استراحة بعد 10 ثوانٍ."
+          }
+        }
+      }
+    },
+    "Break in 10s… finish that sentence.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استراحة بعد 10 ثوانٍ… أكمل جملتك."
+          }
+        }
+      }
+    },
+    "Casual Blinker": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمّاش مبتدئ"
+          }
+        }
+      }
+    },
+    "Chime at the start and end": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رنين عند البداية والنهاية"
+          }
+        }
+      }
+    },
+    "Close-up mode off. Landscape mode on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وضع القرب: متوقف. وضع المناظر: يعمل."
+          }
+        }
+      }
+    },
+    "Daily streak": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سلسلة الأيام المتتالية"
+          }
+        }
+      }
+    },
+    "Distance is healthy in some relationships. Especially with screens.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البعد صحي في بعض العلاقات، خصوصًا مع الشاشات."
+          }
+        }
+      }
+    },
+    "Every 20 minutes, look at something 20 feet (6 m) away for 20 seconds. Blinky will remind you. Gently. Mostly.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل 20 دقيقة، انظر إلى شيء يبعد عنك 6 أمتار لمدة 20 ثانية. بلينكي سيذكّرك. بلطف. غالبًا."
+          }
+        }
+      }
+    },
+    "Eye Ninja": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نينجا العيون"
+          }
+        }
+      }
+    },
+    "Eye break": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استراحة للعينين"
+          }
+        }
+      }
+    },
+    "Eyes refreshed. Back to it, champ.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عيناك منتعشتان. عُد إلى عملك يا بطل."
+          }
+        }
+      }
+    },
+    "Eyes up, shoulders down, jaw unclenched. There you go.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارفع عينيك، وأرخِ كتفيك وفكّيك. هكذا تمامًا."
+          }
+        }
+      }
+    },
+    "Find the farthest thing you can see. Wave at it. It's lonely.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن أبعد شيء تراه ولوّح له. يبدو وحيدًا."
+          }
+        }
+      }
+    },
+    "Find the most boring far-away thing. Admire it anyway.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن أكثر شيء بعيد مملّ، وتأمّله بإعجاب مع ذلك."
+          }
+        }
+      }
+    },
+    "For 1 hour": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لمدة ساعة"
+          }
+        }
+      }
+    },
+    "For 30 minutes": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لمدة 30 دقيقة"
+          }
+        }
+      }
+    },
+    "Fresh eyes unlocked.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنجاز جديد: عينان منتعشتان."
+          }
+        }
+      }
+    },
+    "Gaze into the distance. Look mysterious. You've earned it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّق في البعيد وتظاهر بالغموض. أنت تستحق ذلك."
+          }
+        }
+      }
+    },
+    "Get started": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لنبدأ"
+          }
+        }
+      }
+    },
+    "Get up, walk around, refill your water. Blinky will guard the screen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قم وتمشَّ واملأ كوب الماء. بلينكي سيحرس الشاشة."
+          }
+        }
+      }
+    },
+    "Go find a horizon. Any horizon. A tall plant will do.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن أفق. أي أفق. نبتة طويلة تفي بالغرض."
+          }
+        }
+      }
+    },
+    "Heads-up 10 seconds before": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيه قبلها بعشر ثوانٍ"
+          }
+        }
+      }
+    },
+    "Launch at login": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التشغيل عند تسجيل الدخول"
+          }
+        }
+      }
+    },
+    "Legendary Far-Looker": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسطورة النظر البعيد"
+          }
+        }
+      }
+    },
+    "Let your eyes do absolutely nothing. They're great at it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اترك عينيك بلا أي عمل، فهما بارعتان في ذلك."
+          }
+        }
+      }
+    },
+    "Look at a tree. Or a building. Or a very distant pigeon.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انظر إلى شجرة. أو مبنى. أو حمامة بعيدة جدًا."
+          }
+        }
+      }
+    },
+    "Look at something 20 feet (6 m) away.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انظر إلى شيء يبعد عنك 6 أمتار."
+          }
+        }
+      }
+    },
+    "Look at something far away. No, your fridge doesn't count… okay, fine, it counts.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انظر إلى شيء بعيد. لا، الثلاجة لا تُحسب… حسنًا، تُحسب."
+          }
+        }
+      }
+    },
+    "Look at you, taking care of yourself.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحسنت، أنت تعتني بنفسك."
+          }
+        }
+      }
+    },
+    "Look away for": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أبعد نظرك لمدة"
+          }
+        }
+      }
+    },
+    "Look far away and think about snacks. Highly recommended.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انظر بعيدًا وفكّر في وجبة خفيفة. ننصح بذلك بشدة."
+          }
+        }
+      }
+    },
+    "Look far away. Squint dramatically if you like. Blinky won't tell.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انظر بعيدًا، وضيّق عينيك بدراما إن شئت. بلينكي لن يخبر أحدًا."
+          }
+        }
+      }
+    },
+    "Look out the window like you're in a music video.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انظر من النافذة كأنك في فيديو كليب."
+          }
+        }
+      }
+    },
+    "Meet Blinky": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعرّف على بلينكي"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التالي"
+          }
+        }
+      }
+    },
+    "Next break in %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاستراحة القادمة بعد %@"
+          }
+        }
+      }
+    },
+    "Nice. Your eyeballs say thanks.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رائع. عيناك تشكرانك."
+          }
+        }
+      }
+    },
+    "No jokes. Handy for meetings and screen shares.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلا مزاح. مناسب للاجتماعات ومشاركة الشاشة."
+          }
+        }
+      }
+    },
+    "Nothing exciting happens on screen in the next 20 seconds. Promise.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لن يحدث شيء مثير على الشاشة خلال الثواني العشرين القادمة. أعدك."
+          }
+        }
+      }
+    },
+    "Notifications": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات"
+          }
+        }
+      }
+    },
+    "Off in System Settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مُعطّل في إعدادات النظام"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف مؤقت"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوقف مؤقتًا"
+          }
+        }
+      }
+    },
+    "Paused until %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوقف مؤقتًا حتى %@"
+          }
+        }
+      }
+    },
+    "Pick your rhythm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر إيقاعك"
+          }
+        }
+      }
+    },
+    "Plot twist: the best view isn't on your screen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفاجأة: أجمل منظر ليس على شاشتك."
+          }
+        }
+      }
+    },
+    "Plus a 5-minute stretch every 2 hours.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وأيضًا 5 دقائق للتمدد كل ساعتين."
+          }
+        }
+      }
+    },
+    "Press Esc to skip": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط Esc للتخطي"
+          }
+        }
+      }
+    },
+    "Press Escape to skip": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط Esc للتخطي"
+          }
+        }
+      }
+    },
+    "Pretend you're a lighthouse keeper. Scan the horizon.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخيّل أنك حارس منارة، وراقب الأفق."
+          }
+        }
+      }
+    },
+    "Quick, look at something far away before it gets away.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بسرعة، انظر إلى شيء بعيد قبل أن يهرب."
+          }
+        }
+      }
+    },
+    "Quit Blinky": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنهاء بلينكي"
+          }
+        }
+      }
+    },
+    "Reach for the sky. Then your toes. Knees count too.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدّ يديك نحو السماء، ثم إلى أصابع قدميك. الركبتان تُحسبان أيضًا."
+          }
+        }
+      }
+    },
+    "Remind me every": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذكّرني كل"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استئناف"
+          }
+        }
+      }
+    },
+    "Roll those shoulders. They've been hunched since lunch.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرّك كتفيك في دوائر، فهما منحنيان منذ الغداء."
+          }
+        }
+      }
+    },
+    "Serious mode": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوضع الجاد"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإعدادات…"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخطي"
+          }
+        }
+      }
+    },
+    "Slow neck rolls. Blinky has no neck, so do one for Blinky.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرّك رقبتك ببطء. بلينكي بلا رقبة، فحرّكها نيابةً عنه."
+          }
+        }
+      }
+    },
+    "Snooze 5 min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأجيل 5 دقائق"
+          }
+        }
+      }
+    },
+    "Snoozed again. Blinky bought a tiny notebook.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأجيل جديد. بلينكي اشترى مفكرة صغيرة."
+          }
+        }
+      }
+    },
+    "Snoozed for 5 minutes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التأجيل 5 دقائق."
+          }
+        }
+      }
+    },
+    "Snoozed. Blinky is disappointed but understanding.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التأجيل. بلينكي محبط لكنه متفهم."
+          }
+        }
+      }
+    },
+    "Snoozed. Blinky will just… wait here. Blinking.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التأجيل. بلينكي سينتظر هنا… ويرمش."
+          }
+        }
+      }
+    },
+    "Spot something far away and give it a name. Blinky suggests Gerald.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر شيئًا بعيدًا وسمّه. بلينكي يقترح «شوقي»."
+          }
+        }
+      }
+    },
+    "Stand up, stretch, and walk around for a bit.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قف وتمدد وتمشَّ قليلًا."
+          }
+        }
+      }
+    },
+    "Stare at the farthest corner of the room like it owes you money.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّق في أبعد زاوية في الغرفة كأن لك عندها دَينًا."
+          }
+        }
+      }
+    },
+    "Staring contest with the screen: you lost. Look away.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسابقة التحديق مع الشاشة: خسرت. أبعد نظرك."
+          }
+        }
+      }
+    },
+    "Start break now": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ الاستراحة الآن"
+          }
+        }
+      }
+    },
+    "Step %lld of 3": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوة %lld من 3"
+          }
+        }
+      }
+    },
+    "Stretch break every 2 hours": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استراحة تمدد كل ساعتين"
+          }
+        }
+      }
+    },
+    "Stretch break! Reach for the snacks on the top shelf.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استراحة تمدد! مدّ يدك إلى الحلوى على الرف العلوي."
+          }
+        }
+      }
+    },
+    "That tab isn't going anywhere. Neither is that email.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذلك التبويب لن يذهب إلى أي مكان، ولا تلك الرسالة."
+          }
+        }
+      }
+    },
+    "The defaults follow the 20-20-20 rule. You can change them later in Settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإعدادات الافتراضية تتبع قاعدة 20-20-20، ويمكنك تغييرها لاحقًا من الإعدادات."
+          }
+        }
+      }
+    },
+    "The pixels will wait. They're very patient pixels.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البكسلات ستنتظرك. إنها بكسلات صبورة جدًا."
+          }
+        }
+      }
+    },
+    "Time for a stretch break": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حان وقت استراحة التمدد"
+          }
+        }
+      }
+    },
+    "Time for an eye break": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حان وقت استراحة العينين"
+          }
+        }
+      }
+    },
+    "Time to rest your peepers. Blinky insists.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حان وقت إراحة عينيك. بلينكي يصرّ."
+          }
+        }
+      }
+    },
+    "Twenty feet, twenty seconds, zero emails.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستة أمتار، عشرون ثانية، صفر رسائل."
+          }
+        }
+      }
+    },
+    "Two small things": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أمران صغيران"
+          }
+        }
+      }
+    },
+    "Until resumed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حتى أستأنف بنفسي"
+          }
+        }
+      }
+    },
+    "Waiting for you to come back": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بانتظار عودتك"
+          }
+        }
+      }
+    },
+    "Welcome to Blinky": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أهلًا بك في بلينكي"
+          }
+        }
+      }
+    },
+    "Your eyes called. They want a vacation. 20 seconds is all they could afford.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عيناك اتصلتا تطلبان إجازة. 20 ثانية هي كل ما تقدران عليه."
+          }
+        }
+      }
+    },
+    "Your eyes have been working overtime. Union rules: tiny break.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عيناك تعملان ساعات إضافية. قانون العمل يقول: استراحة قصيرة."
+          }
+        }
+      }
+    },
+    "Your focus muscles would like to unclench now, please.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عضلات التركيز في عينيك تريد أن تسترخي الآن، من فضلك."
+          }
+        }
+      }
+    },
+    "Your screen needs a moment alone too.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شاشتك تحتاج لحظة بمفردها أيضًا."
+          }
+        }
+      }
+    },
+    "Zoom out. Literally.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وسّع زاوية الرؤية. حرفيًا."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
