@@ -64,12 +64,15 @@ final class AppModel {
     private(set) var clock: BreakClock
     private(set) var pausedUntil: Date?
     private(set) var session: BreakSession?
+    private(set) var overlayClosing = false  // starts the overlay's exit choreography
     // Stored, not computed from `clock`, so the menu bar only redraws when they actually change.
     private(set) var menuIcon = MenuBarIcon.image(lid: MenuBarIcon.awake)
     private(set) var menuBarText = ""
     private(set) var streakLine: String?
 
     @ObservationIgnored private var iconLid = MenuBarIcon.awake
+    @ObservationIgnored private var iconGlance = false
+    @ObservationIgnored private var lidSpring: Task<Void, Never>?
     @ObservationIgnored private var snoozeCount = 0
     @ObservationIgnored private var isAway = false
     @ObservationIgnored private var lastTick = Date()
@@ -94,8 +97,8 @@ final class AppModel {
             case "settings": self.showSettings()
             case "break": self.startBreak()
             case "stretch": self.startBreak(long: true)
-            case "warning": self.peek.show(Say.warning, for: 30)
-            case "snooze": self.peek.show(Say.snooze(2), for: 30)
+            case "warning": self.peek.show(Say.warning, for: 30, style: .warning)
+            case "snooze": self.peek.show(Say.snooze(2), for: 30, style: .reply(PeekStyle.replyMood(2, serious: Prefs.serious)))
             default: break
             }
         }
@@ -122,6 +125,8 @@ final class AppModel {
         let title = Say.breakTitle(long: long)
         let session = BreakSession(long: long, length: long ? 300 : Prefs.breakLength, title: title)
         self.session = session
+        overlayClosing = false
+        updateIcon()  // drops the glance
         DispatchQueue.main.asyncAfter(deadline: .now() + session.length) {
             // Not after Snooze/Skip/sleep: the session lingers through the fade-out.
             if self.session?.id == session.id && self.session?.finished == false && self.overlay.isShowing { self.finishBreak() }
@@ -136,7 +141,8 @@ final class AppModel {
         snoozeCount += 1
         clock.startCycle(length: 300)
         let reply = Say.snooze(snoozeCount)
-        closeOverlay { self.peek.show(reply) }
+        let mood = PeekStyle.replyMood(snoozeCount, serious: Prefs.serious)
+        closeOverlay { self.peek.show(reply, style: .reply(mood)) }
     }
 
     func skip() {
@@ -198,7 +204,7 @@ final class AppModel {
         if clock.interval != Prefs.workInterval { clock.interval = Prefs.workInterval }
         switch clock.advance(by: dt, idle: Self.idleSeconds(), longBreaks: Prefs.longBreaks) {
         case .warning?:
-            if Prefs.warning && !FocusGuard.shouldDefer() { peek.show(Say.warning, for: 5) }
+            if Prefs.warning && !FocusGuard.shouldDefer() { peek.show(Say.warning, for: 5, style: .warning) }
         case .breakDue(let long)?:
             if FocusGuard.shouldDefer() {
                 notifyDeferred()
@@ -234,19 +240,44 @@ final class AppModel {
     }
 
     private func closeOverlay(then done: (@MainActor () -> Void)? = nil) {
+        overlayClosing = true
         overlay.hide {
             self.session = nil
             self.updateIcon()
+            self.springLidOpen()
             done?()
         }
     }
 
     private func updateIcon() {
         refreshMenuText()
-        let lid = isPaused ? 1 : MenuBarIcon.awake + Double(Int(clock.progress * 6)) * 0.09
-        guard lid != iconLid else { return }
+        let lid = MenuBarIcon.lid(progress: clock.progress, paused: isPaused)
+        let glance = !isPaused && !clock.isIdle && session == nil && clock.remaining <= clock.warningLead
+        guard lid != iconLid || glance != iconGlance else { return }
+        lidSpring?.cancel()
         iconLid = lid
-        menuIcon = MenuBarIcon.image(lid: lid)
+        iconGlance = glance
+        menuIcon = MenuBarIcon.image(lid: lid, glance: glance)
+    }
+
+    /// M03: after a break the lid opens through four frames, with a little overshoot.
+    private func springLidOpen() {
+        guard !isPaused, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        lidSpring?.cancel()
+        lidSpring = Task {
+            let from = MenuBarIcon.lid(progress: 1, paused: false)
+            for step in [0, 0.6, 1.1, 1] {
+                menuIcon = MenuBarIcon.image(lid: from + (iconLid - from) * step)
+                try? await Task.sleep(for: .milliseconds(75))
+                if Task.isCancelled { return }
+            }
+        }
+    }
+
+    /// Jumps to the resting icon, for when the menu opens mid-spring.
+    func settleIcon() {
+        lidSpring?.cancel()
+        menuIcon = MenuBarIcon.image(lid: iconLid, glance: iconGlance)
     }
 
     private func refreshMenuText() {

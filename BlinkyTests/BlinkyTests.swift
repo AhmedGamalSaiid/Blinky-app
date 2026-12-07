@@ -115,3 +115,37 @@ struct MessagesTests {
         #expect(Set(arabic).count == arabic.count)
     }
 }
+
+struct HorizonSceneTests {
+    @Test func sunRunsFromOneEndOfTheArcToTheOther() {
+        #expect(HorizonScene.sunPoint(0) == CGPoint(x: 150, y: 420))
+        #expect(HorizonScene.sunPoint(0.5) == CGPoint(x: 640, y: 240))
+        #expect(HorizonScene.sunPoint(1) == CGPoint(x: 1130, y: 420))
+    }
+}
+
+@MainActor struct OverlayTests {
+    @Test func longTitlesUseTheSmallerSize() {
+        #expect(OverlayView.titleSize(String(repeating: "a", count: 40)) == 34)
+        #expect(OverlayView.titleSize(String(repeating: "a", count: 41)) == 30)
+    }
+}
+
+@MainActor struct PeekTests {
+    @Test func replyMoodFollowsSnoozeCount() {
+        #expect(PeekStyle.replyMood(1, serious: false) == .idle)
+        #expect(PeekStyle.replyMood(2, serious: false) == .sleepy(0.62))
+        #expect(PeekStyle.replyMood(4, serious: false) == .sleepy(0.62))
+        #expect(PeekStyle.replyMood(5, serious: false) == .asleep)
+        #expect(PeekStyle.replyMood(9, serious: true) == .idle)
+    }
+}
+
+@MainActor struct MenuBarIconTests {
+    @Test func lidStepsAcrossTheCycle() {
+        #expect(MenuBarIcon.lid(progress: 0, paused: false) == MenuBarIcon.awake)
+        #expect(MenuBarIcon.lid(progress: 0.5, paused: false) == MenuBarIcon.awake + 3 * 0.09)
+        #expect(MenuBarIcon.lid(progress: 1, paused: false) == MenuBarIcon.awake + 6 * 0.09)
+        #expect(MenuBarIcon.lid(progress: 0.5, paused: true) == 1)
+    }
+}

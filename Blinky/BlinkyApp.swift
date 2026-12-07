@@ -49,8 +49,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         log.notice("menu opened")
         menu.removeAllItems()
-        menu.addItem(disabled(model.statusLine))
-        if let streak = model.streakLine { menu.addItem(disabled(streak)) }
+        menu.addItem(header())
         menu.addItem(.separator())
         menu.addItem(action(String(localized: "Start break now")) { $0.startBreak() })
         if model.isPaused {
@@ -69,8 +68,27 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.addItem(action(String(localized: "Quit Blinky"), key: "q") { _ in NSApp.terminate(nil) })
     }
 
-    private func disabled(_ title: String) -> NSMenuItem {
-        let i = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+    func menuWillOpen(_ menu: NSMenu) {
+        model.settleIcon()
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        menu.items.first?.view = nil  // stops the header's blink while the menu is closed
+    }
+
+    private func header() -> NSMenuItem {
+        let mood: BlinkyView.Mood = model.isPaused ? .asleep
+            : model.clock.isIdle || model.clock.progress > 2.0 / 3 ? .sleepy(0.62) : .idle
+        let view = NSHostingView(rootView: MenuHeaderView(
+            status: model.statusLine, streak: model.streakLine, progress: model.clock.progress,
+            paused: model.isPaused, mood: mood).blinkyLanguage())
+        view.frame.size = view.fittingSize
+        view.autoresizingMask = .width
+        view.setAccessibilityElement(true)
+        view.setAccessibilityRole(.staticText)
+        view.setAccessibilityLabel([model.statusLine, model.streakLine].compactMap { $0 }.joined(separator: ", "))
+        let i = NSMenuItem()
+        i.view = view
         i.isEnabled = false
         return i
     }
@@ -81,6 +99,45 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         i.target = target
         i.representedObject = target  // menu items hold targets weakly; this keeps it alive
         return i
+    }
+}
+
+/// The picture at the top of the menu, with the two lines the menu used to list.
+struct MenuHeaderView: View {
+    let status: String
+    let streak: String?
+    let progress: Double
+    let paused: Bool
+    let mood: BlinkyView.Mood
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HorizonScene(progress: progress, dark: paused || scheme == .dark, rtl: Font.isArabic, still: true, arcDrop: 200)
+                .frame(height: 92)
+                .overlay(alignment: .bottomTrailing) {
+                    BlinkyView(mood: mood, size: 74, drifting: false)
+                        .scaleEffect(x: Font.isArabic ? -1 : 1)
+                        .offset(y: 4)
+                        .padding(.trailing, 4)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .padding(.bottom, 4)
+            Text(status)
+                .font(.blinky(13, .bold))
+                .padding(.horizontal, 6)
+            if let streak {
+                Text(streak)
+                    .font(.blinky(12))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 6)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.top, 2)
+        .padding(.bottom, 4)
+        .frame(width: 280, alignment: .leading)
+        .accessibilityHidden(true)  // the hosting view speaks for it
     }
 }
 
