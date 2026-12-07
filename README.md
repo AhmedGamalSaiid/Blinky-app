@@ -11,6 +11,8 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue) ![Swift](https://img.shields.io/badge/Swift-SwiftUI-orange) ![Privacy](https://img.shields.io/badge/no%20tracking-no%20network-green)
 
+<a href="https://github.com/AhmedGamalSaiid/Blinky-app/releases/latest/download/Blinky.zip"><img src="https://img.shields.io/badge/Download-Blinky%20for%20Mac-blue?style=for-the-badge&logo=apple" alt="Download Blinky for Mac"></a>
+
 <img src="screenshots/break.png" width="720" alt="Blinky break screen">
 
 </div>
@@ -51,12 +53,29 @@ The menu bar icon slowly falls asleep as the break gets closer:
 
 ## 💻 Install on your Mac
 
-You need:
+Works on **macOS 14 (Sonoma) or newer**, on Apple Silicon and Intel Macs.
 
-- A Mac with **macOS 14 (Sonoma) or newer**
-- **Xcode 16 or newer**, free from the [Mac App Store](https://apps.apple.com/app/xcode/id497799835)
+### ⬇️ Download (easiest, no Xcode needed)
 
-### Option 1: The easy way (Xcode)
+1. **[Download Blinky.zip](https://github.com/AhmedGamalSaiid/Blinky-app/releases/latest/download/Blinky.zip)** from the [latest release](https://github.com/AhmedGamalSaiid/Blinky-app/releases/latest).
+2. Double-click the zip to unzip it, then drag **Blinky.app** into your **Applications** folder.
+3. Open Blinky. The first time, macOS shows a warning because the app isn't notarized by Apple:
+   - Click **Done** on the warning.
+   - Open **System Settings › Privacy & Security**, scroll down, and click **Open Anyway** next to Blinky.
+   - Click **Open** to confirm. You only do this once.
+
+   Or run this once in Terminal instead:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/Blinky.app
+   ```
+4. Blinky's eye appears in your menu bar. Done! 🎉
+
+### 🔨 Build it yourself
+
+You need **Xcode 16 or newer**, free from the [Mac App Store](https://apps.apple.com/app/xcode/id497799835).
+The Arabic font isn't in the repo (its license forbids it), so a self-built app shows Arabic in the system font; the download above includes it.
+
+#### Option A: Xcode
 
 1. Download the code: click the green **Code** button on this page, then **Download ZIP**, and unzip it.
    Or, if you use Git:
@@ -67,7 +86,7 @@ You need:
 3. Press **▶ Run** (or `⌘ R`).
 4. Blinky's eye appears in your menu bar. Done! 🎉
 
-### Option 2: Terminal (install into Applications)
+#### Option B: Terminal (install into Applications)
 
 Open **Terminal**, then run these one by one:
 
