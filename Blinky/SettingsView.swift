@@ -31,6 +31,7 @@ struct SettingsView: View {
                         Text("No jokes. Handy for meetings and screen shares.")
                     }
                     LaunchAtLoginToggle()
+                    LanguagePicker()
                 }
             }
             .formStyle(.grouped)
@@ -140,6 +141,38 @@ struct LaunchAtLoginToggle: View {
         })) {
             Text("Launch at login")
             Text("Blinky promises not to be clingy.")
+        }
+    }
+}
+
+/// Sets the app's own AppleLanguages (what System Settings › Language & Region › Applications does),
+/// then relaunches, since the language is read once at launch.
+struct LanguagePicker: View {
+    @State private var choice = (UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?["AppleLanguages"] as? [String])?.first ?? ""
+
+    var body: some View {
+        Picker(selection: Binding(get: { choice }, set: { pick in
+            guard pick != choice else { return }
+            choice = pick
+            if pick.isEmpty { UserDefaults.standard.removeObject(forKey: "AppleLanguages") }
+            else { UserDefaults.standard.set([pick], forKey: "AppleLanguages") }
+            relaunch()
+        })) {
+            Text("Same as Mac").tag("")
+            Text(verbatim: "English").tag("en")
+            Text(verbatim: "العربية").tag("ar")
+        } label: {
+            Text("Language")
+            Text("Blinky restarts to switch.")
+        }
+    }
+
+    private func relaunch() {
+        UserDefaults.standard.synchronize()
+        let config = NSWorkspace.OpenConfiguration()
+        config.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: config) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
         }
     }
 }

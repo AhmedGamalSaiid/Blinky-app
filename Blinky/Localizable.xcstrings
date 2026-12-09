@@ -375,6 +375,16 @@
         }
       }
     },
+    "Blinky restarts to switch.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُعاد تشغيل بلينكي لتغيير اللغة."
+          }
+        }
+      }
+    },
     "Both optional. Blinky works fine without them.": {
       "localizations": {
         "ar": {
@@ -621,6 +631,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "تنبيه قبلها بعشر ثوانٍ"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اللغة"
           }
         }
       }
@@ -961,6 +981,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "حرّك كتفيك في دوائر، فهما منحنيان منذ الغداء."
+          }
+        }
+      }
+    },
+    "Same as Mac": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثل لغة الجهاز"
           }
         }
       }
