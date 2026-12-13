@@ -1,6 +1,26 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ ends at %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينتهي وقت صلاة %1$@ الساعة %2$@."
+          }
+        }
+      }
+    },
+    "%@ min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ د"
+          }
+        }
+      }
+    },
     "%@: %lld-day streak": {
       "localizations": {
         "ar": {
@@ -205,22 +225,32 @@
         }
       }
     },
-    "20 minutes (recommended)": {
+    "20 minutes (20-20-20 rule)": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "20 دقيقة (موصى به)"
+            "value": "20 دقيقة (قاعدة 20-20-20)"
           }
         }
       }
     },
-    "20 seconds (recommended)": {
+    "20 seconds (20-20-20 rule)": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "20 ثانية (موصى به)"
+            "value": "20 ثانية (قاعدة 20-20-20)"
+          }
+        }
+      }
+    },
+    "A notification at the start of each prayer, a check-in, and one before its time ends.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعار عند دخول وقت كل صلاة، ثم سؤال للاطمئنان، ثم تذكير قبل انتهاء الوقت."
           }
         }
       }
@@ -231,6 +261,164 @@
           "stringUnit": {
             "state": "translated",
             "value": "تنبيه هادئ بدلًا من مقاطعة فيديو أو عرض تقديمي أو مكالمة."
+          }
+        }
+      }
+    },
+    "About %lld minutes left for %@. After that, its time is over.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتبقى نحو %#@minutes@ على انتهاء وقت صلاة %2$@، وبعدها يخرج وقتها."
+          },
+          "substitutions": {
+            "minutes": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg دقيقة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "دقيقة واحدة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "دقيقتين"
+                    }
+                  },
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg دقائق"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg دقيقة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg دقيقة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %#@minutes@ left for %2$@. After that, its time is over."
+          },
+          "substitutions": {
+            "minutes": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg minute"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg minutes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "About %lld minutes left in Isha's preferred time.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتبقى نحو %lld دقيقة على انتهاء الوقت المختار لصلاة العشاء."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتبقى نحو دقيقة واحدة على انتهاء الوقت المختار لصلاة العشاء."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتبقى نحو دقيقتين على انتهاء الوقت المختار لصلاة العشاء."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتبقى نحو %lld دقائق على انتهاء الوقت المختار لصلاة العشاء."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتبقى نحو %lld دقيقة على انتهاء الوقت المختار لصلاة العشاء."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتبقى نحو %lld دقيقة على انتهاء الوقت المختار لصلاة العشاء."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "About %lld minute left in Isha's preferred time."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "About %lld minutes left in Isha's preferred time."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Adjust %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعديل وقت %@"
           }
         }
       }
@@ -285,6 +473,36 @@
         }
       }
     },
+    "Asr": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العصر"
+          }
+        }
+      }
+    },
+    "Asr begins": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بداية وقت العصر"
+          }
+        }
+      }
+    },
+    "Automatic: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلقائي: %@"
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "ar": {
@@ -331,6 +549,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ارمش! عيناك ليستا شاشة توقف."
+          }
+        }
+      }
+    },
+    "Blinky isn't allowed to use your location. Allow it in System Settings, or enter it yourself.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يملك Blinky إذنًا باستخدام موقعك. اسمح له من إعدادات النظام، أو أدخل الموقع بنفسك."
           }
         }
       }
@@ -435,6 +663,26 @@
         }
       }
     },
+    "Method": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الطريقة"
+          }
+        }
+      }
+    },
+    "Can't calculate prayer times here": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتعذّر حساب مواقيت الصلاة هنا"
+          }
+        }
+      }
+    },
     "Casual Blinker": {
       "localizations": {
         "ar": {
@@ -465,6 +713,16 @@
         }
       }
     },
+    "Couldn't find your location. Try again, or enter it yourself.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحديد موقعك. حاول مرة أخرى، أو أدخله بنفسك."
+          }
+        }
+      }
+    },
     "Daily streak": {
       "localizations": {
         "ar": {
@@ -475,12 +733,42 @@
         }
       }
     },
+    "Dhuhr": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الظهر"
+          }
+        }
+      }
+    },
     "Distance is healthy in some relationships. Especially with screens.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "البعد صحي في بعض العلاقات، خصوصًا مع الشاشات."
+          }
+        }
+      }
+    },
+    "Egyptian Survey Authority": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهيئة المصرية العامة للمساحة"
+          }
+        }
+      }
+    },
+    "Enter location yourself": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إدخال الموقع يدويًا"
           }
         }
       }
@@ -535,6 +823,16 @@
         }
       }
     },
+    "Fajr": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفجر"
+          }
+        }
+      }
+    },
     "Find the farthest thing you can see. Wave at it. It's lonely.": {
       "localizations": {
         "ar": {
@@ -551,6 +849,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ابحث عن أكثر شيء بعيد مملّ، وتأمّله بإعجاب مع ذلك."
+          }
+        }
+      }
+    },
+    "Finding your approximate location…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ تحديد موقعك التقريبي…"
           }
         }
       }
@@ -625,6 +933,16 @@
         }
       }
     },
+    "Have you prayed %@?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل صلّيت %@؟"
+          }
+        }
+      }
+    },
     "Heads-up 10 seconds before": {
       "localizations": {
         "ar": {
@@ -635,12 +953,112 @@
         }
       }
     },
+    "I prayed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صلّيت"
+          }
+        }
+      }
+    },
+    "I prayed %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صلّيت %@"
+          }
+        }
+      }
+    },
+    "Isha": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العشاء"
+          }
+        }
+      }
+    },
+    "Isha's preferred time ends at %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينتهي الوقت المختار لصلاة العشاء الساعة %@."
+          }
+        }
+      }
+    },
+    "It's time for %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حان وقت صلاة %@."
+          }
+        }
+      }
+    },
+    "Jumu'ah": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجمعة"
+          }
+        }
+      }
+    },
+    "Karachi": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كراتشي"
+          }
+        }
+      }
+    },
+    "Kuwait": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكويت"
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "اللغة"
+          }
+        }
+      }
+    },
+    "Later (Hanafi)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتأخر (الحنفية)"
+          }
+        }
+      }
+    },
+    "Latitude": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خط العرض"
           }
         }
       }
@@ -671,6 +1089,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "اترك عينيك بلا أي عمل، فهما بارعتان في ذلك."
+          }
+        }
+      }
+    },
+    "Location": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموقع"
+          }
+        }
+      }
+    },
+    "Longitude": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خط الطول"
           }
         }
       }
@@ -755,12 +1193,42 @@
         }
       }
     },
+    "Maghrib": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المغرب"
+          }
+        }
+      }
+    },
     "Meet Blinky": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "تعرّف على بلينكي"
+          }
+        }
+      }
+    },
+    "Moonsighting Committee": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لجنة رؤية الهلال (Moonsighting)"
+          }
+        }
+      }
+    },
+    "Muslim World League": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رابطة العالم الإسلامي"
           }
         }
       }
@@ -785,6 +1253,16 @@
         }
       }
     },
+    "Next: %@ at %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصلاة القادمة: %1$@ الساعة %2$@"
+          }
+        }
+      }
+    },
     "Nice. Your eyeballs say thanks.": {
       "localizations": {
         "ar": {
@@ -801,6 +1279,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "بلا مزاح. مناسب للاجتماعات ومشاركة الشاشة."
+          }
+        }
+      }
+    },
+    "North America (ISNA)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أمريكا الشمالية (ISNA)"
+          }
+        }
+      }
+    },
+    "Not yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليس بعد"
           }
         }
       }
@@ -825,12 +1323,32 @@
         }
       }
     },
+    "Notifications are off, so reminders can't appear.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات متوقفة، لذلك لن تظهر التذكيرات."
+          }
+        }
+      }
+    },
     "Off in System Settings": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "مُعطّل في إعدادات النظام"
+          }
+        }
+      }
+    },
+    "Open System Settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح إعدادات النظام"
           }
         }
       }
@@ -885,12 +1403,42 @@
         }
       }
     },
-    "Plus a 5-minute stretch every 2 hours.": {
+    "Plus a 5-minute stretch every hour.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "وأيضًا 5 دقائق للتمدد كل ساعتين."
+            "value": "وأيضًا 5 دقائق للتمدد كل ساعة."
+          }
+        }
+      }
+    },
+    "Prayer reminders": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذكيرات الصلاة"
+          }
+        }
+      }
+    },
+    "Prayer times can't be calculated reliably for this place and date.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن حساب مواقيت الصلاة بدقة لهذا المكان في هذا التاريخ."
+          }
+        }
+      }
+    },
+    "Prayer times depend on where you are. Blinky asks macOS once for your approximate location, keeps it only on this Mac, and never sends it anywhere.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعتمد مواقيت الصلاة على مكانك. يطلب Blinky موقعك التقريبي من النظام مرة واحدة، ويحفظه على جهازك فقط، ولا يرسله إلى أي جهة."
           }
         }
       }
@@ -921,6 +1469,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "تخيّل أنك حارس منارة، وراقب الأفق."
+          }
+        }
+      }
+    },
+    "Qatar": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطر"
           }
         }
       }
@@ -995,6 +1553,26 @@
         }
       }
     },
+    "Save": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ"
+          }
+        }
+      }
+    },
+    "Saved on this Mac, to within about 11 km.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ على جهازك فقط، بدقة 11 كم تقريبًا."
+          }
+        }
+      }
+    },
     "Serious mode": {
       "localizations": {
         "ar": {
@@ -1005,12 +1583,32 @@
         }
       }
     },
+    "Set your location for prayer times…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديد موقعك لمواقيت الصلاة…"
+          }
+        }
+      }
+    },
     "Settings…": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "الإعدادات…"
+          }
+        }
+      }
+    },
+    "Singapore, Malaysia, Indonesia": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سنغافورة وماليزيا وإندونيسيا"
           }
         }
       }
@@ -1085,6 +1683,16 @@
         }
       }
     },
+    "South and west are negative.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجنوب والغرب بالسالب."
+          }
+        }
+      }
+    },
     "Spot something far away and give it a name. Blinky suggests Gerald.": {
       "localizations": {
         "ar": {
@@ -1101,6 +1709,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "قف وتمدد وتمشَّ قليلًا."
+          }
+        }
+      }
+    },
+    "Standard (Shafi'i, Maliki, Hanbali)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجمهور (الشافعية والمالكية والحنابلة)"
           }
         }
       }
@@ -1145,12 +1763,12 @@
         }
       }
     },
-    "Stretch break every 2 hours": {
+    "Stretch break every hour": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "استراحة تمدد كل ساعتين"
+            "value": "استراحة تمدد كل ساعة"
           }
         }
       }
@@ -1195,6 +1813,16 @@
         }
       }
     },
+    "This far from the equator, Fajr and Isha are estimates for part of the year.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في المناطق البعيدة عن خط الاستواء، يكون وقتا الفجر والعشاء تقديريين في جزء من السنة."
+          }
+        }
+      }
+    },
     "Time for a stretch break": {
       "localizations": {
         "ar": {
@@ -1225,6 +1853,36 @@
         }
       }
     },
+    "Time zone changed. Update prayer location…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّرت المنطقة الزمنية. تحديث موقع الصلاة…"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم"
+          }
+        }
+      }
+    },
+    "Turkey (approximate)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تركيا (تقريبي)"
+          }
+        }
+      }
+    },
     "Twenty feet, twenty seconds, zero emails.": {
       "localizations": {
         "ar": {
@@ -1245,12 +1903,72 @@
         }
       }
     },
+    "UAE": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإمارات"
+          }
+        }
+      }
+    },
+    "Umm al-Qura, Makkah": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أم القرى، مكة المكرمة"
+          }
+        }
+      }
+    },
+    "Undo: %@ prayed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تراجع: لم أصلِّ %@ بعد"
+          }
+        }
+      }
+    },
     "Until resumed": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "حتى أستأنف بنفسي"
+          }
+        }
+      }
+    },
+    "Update location": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديث الموقع"
+          }
+        }
+      }
+    },
+    "Use my location": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام موقعي"
+          }
+        }
+      }
+    },
+    "Use the arrows to match your mosque, up to 30 minutes either way.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم الأسهم لمطابقة مواقيت مسجدك، بزيادة أو نقص حتى 30 دقيقة."
           }
         }
       }
@@ -1271,6 +1989,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "أهلًا بك في بلينكي"
+          }
+        }
+      }
+    },
+    "Yes, I prayed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نعم، صلّيت"
           }
         }
       }
@@ -1311,6 +2039,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "شاشتك تحتاج لحظة بمفردها أيضًا."
+          }
+        }
+      }
+    },
+    "Your time zone changed. If you've travelled, update your location.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّرت منطقتك الزمنية. إذا سافرت، فحدّث موقعك."
           }
         }
       }

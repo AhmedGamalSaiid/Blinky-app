@@ -31,9 +31,9 @@ struct BreakClockTests {
         #expect(clock.activeSinceLongBreak == 0)
     }
 
-    @Test func stretchBreakAfterTwoHoursOfScreenTime() {
+    @Test func stretchBreakAfterAnHourOfScreenTime() {
         var clock = BreakClock(interval: 1200)
-        for _ in 0..<5 {
+        for _ in 0..<2 {
             #expect(runToBreak(&clock) == .breakDue(long: false))
             clock.finishBreak(long: false)
         }

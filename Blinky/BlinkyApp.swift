@@ -63,9 +63,33 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             pause.submenu?.addItem(action(String(localized: "Until resumed")) { $0.pause(for: nil) })
             menu.addItem(pause)
         }
+        addPrayers(to: menu)
         menu.addItem(.separator())
         menu.addItem(action(String(localized: "Settings…"), key: ",") { $0.showSettings() })
         menu.addItem(action(String(localized: "Quit Blinky"), key: "q") { _ in NSApp.terminate(nil) })
+    }
+
+    private func addPrayers(to menu: NSMenu) {
+        guard Prefs.prayers else { return }
+        let prayers = model.prayers, now = Date()
+        menu.addItem(.separator())
+        if prayers.settings == nil {
+            menu.addItem(action(String(localized: "Set your location for prayer times…")) { $0.showSettings() })
+            return
+        }
+        if prayers.timeZoneMoved {
+            menu.addItem(action(String(localized: "Time zone changed. Update prayer location…")) { $0.showSettings() })
+        }
+        let next = prayers.clock.next(at: now)
+        let line = next.map { String(localized: "Next: \(Messages.Prayers.name($0)) at \(Messages.Prayers.time($0.start))") }
+        menu.addItem(NSMenuItem(title: line ?? String(localized: "Can't calculate prayer times here"), action: nil, keyEquivalent: ""))
+        if let current = prayers.clock.current(at: now) {
+            let name = Messages.Prayers.name(current)
+            let prayed = prayers.clock.isPrayed(current)
+            menu.addItem(action(prayed ? String(localized: "Undo: \(name) prayed") : String(localized: "I prayed \(name)")) {
+                $0.prayers.setPrayed(!prayed, for: current)
+            })
+        }
     }
 
     func menuWillOpen(_ menu: NSMenu) {

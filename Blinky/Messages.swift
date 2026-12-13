@@ -1,6 +1,8 @@
 // Everything Blinky says lives in this file. Translations live in Localizable.xcstrings.
 // House rules: one line, kind, never guilt-trips, never mocks.
 
+import Foundation
+
 enum Messages {
     private static func localized(_ list: [String.LocalizationValue]) -> [String] { list.map { String(localized: $0) } }
 
@@ -69,6 +71,52 @@ enum Messages {
     static let deferred = String(localized: "Blinky didn't want to interrupt. Look away for a moment when you can.")
     static let breakHint = String(localized: "Look at something 20 feet (6 m) away.")
     static let stretchHint = String(localized: "Stand up, stretch, and walk around for a bit.")
+
+    /// Prayer reminders. Same words in every mode: no jokes, no guilt, and no rulings.
+    /// Isha stays valid until dawn in all four schools, so its last call says "preferred time", never that its time is over.
+    enum Prayers {
+        static let yes = String(localized: "Yes, I prayed")
+        static let notYet = String(localized: "Not yet")
+        static let prayed = String(localized: "I prayed")
+
+        static func name(_ w: PrayerWindow) -> String {
+            switch w.prayer {
+            case .fajr: String(localized: "Fajr")
+            case .dhuhr: w.isJumuah ? String(localized: "Jumu'ah") : String(localized: "Dhuhr")
+            case .asr: String(localized: "Asr")
+            case .maghrib: String(localized: "Maghrib")
+            case .isha: String(localized: "Isha")
+            }
+        }
+        static func time(_ date: Date) -> String {
+            date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .blinky))
+        }
+        static func question(_ w: PrayerWindow) -> String { String(localized: "Have you prayed \(name(w))?") }
+        static func ends(_ w: PrayerWindow) -> String {
+            w.prayer == .isha ? String(localized: "Isha's preferred time ends at \(time(w.end)).")
+                : String(localized: "\(name(w)) ends at \(time(w.end)).")
+        }
+        static func lastCall(_ w: PrayerWindow, at now: Date) -> String {
+            let minutes = w.minutesLeft(at: now)
+            return w.prayer == .isha ? String(localized: "About \(minutes) minutes left in Isha's preferred time.", locale: .blinky)
+                : String(localized: "About \(minutes) minutes left for \(name(w)). After that, its time is over.", locale: .blinky)
+        }
+
+        static func notification(_ step: PrayerStep, _ w: PrayerWindow, at now: Date) -> (title: String, body: String) {
+            switch step {
+            case .adhan: (name(w), hint(step, w, at: now))
+            case .checkIn: (name(w), question(w))
+            case .lastCall: (ends(w), lastCall(w, at: now))
+            }
+        }
+        static func hint(_ step: PrayerStep, _ w: PrayerWindow, at now: Date) -> String {
+            switch step {
+            case .adhan: String(localized: "It's time for \(name(w)).")
+            case .checkIn: question(w)
+            case .lastCall: ends(w)
+            }
+        }
+    }
 
     /// Serious mode: no jokes, same information.
     enum Serious {
