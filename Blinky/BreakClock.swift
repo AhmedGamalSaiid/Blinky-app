@@ -9,11 +9,14 @@ struct BreakClock {
     var warningLead: TimeInterval = 10
     var longBreakEvery: TimeInterval = 2 * 60 * 60
     var idleLimit: TimeInterval = 5 * 60
+    var typingGrace: TimeInterval = 2
+    var maxTypingWait: TimeInterval = 30
 
     private(set) var remaining: TimeInterval
     private(set) var activeSinceLongBreak: TimeInterval = 0
     private(set) var isIdle = false
     private var warned = false
+    private var typingWait: TimeInterval = 0
 
     init(interval: TimeInterval) {
         self.interval = interval
@@ -23,7 +26,9 @@ struct BreakClock {
     /// How far through the current cycle we are, 0...1. Drives the sleepy menu bar eye.
     var progress: Double { min(1, max(0, 1 - remaining / interval)) }
 
-    mutating func advance(by dt: TimeInterval, idle: TimeInterval, longBreaks: Bool = true) -> Event? {
+    /// `sinceTyping` is seconds since the last key press: a due break holds while you type, up to `maxTypingWait`.
+    mutating func advance(by dt: TimeInterval, idle: TimeInterval, sinceTyping: TimeInterval = .infinity,
+                          longBreaks: Bool = true) -> Event? {
         if idle >= idleLimit {
             isIdle = true
             return nil
@@ -33,9 +38,14 @@ struct BreakClock {
             restartFresh()
             return .cameBack
         }
-        remaining -= dt
+        let wasDue = remaining <= 0
+        remaining = max(0, remaining - dt)
         activeSinceLongBreak += dt
-        if remaining <= 0 { return .breakDue(long: longBreaks && activeSinceLongBreak >= longBreakEvery) }
+        if remaining <= 0 {
+            if wasDue { typingWait += dt }
+            if sinceTyping < typingGrace && typingWait < maxTypingWait { return nil }
+            return .breakDue(long: longBreaks && activeSinceLongBreak >= longBreakEvery)
+        }
         if !warned && remaining <= warningLead {
             warned = true
             return .warning
@@ -52,6 +62,7 @@ struct BreakClock {
     mutating func startCycle(length: TimeInterval? = nil) {
         remaining = length ?? interval
         warned = false
+        typingWait = 0
     }
 
     mutating func finishBreak(long: Bool) {

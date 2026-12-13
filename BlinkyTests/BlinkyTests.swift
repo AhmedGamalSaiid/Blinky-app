@@ -60,6 +60,26 @@ struct BreakClockTests {
         #expect(clock.advance(by: 10, idle: 0) == .breakDue(long: false))
     }
 
+    @Test func dueBreakWaitsForTypingToStop() {
+        var clock = BreakClock(interval: 30)
+        _ = clock.advance(by: 29, idle: 0)
+        #expect(clock.advance(by: 1, idle: 0, sinceTyping: 0.5) == nil)  // due, but typing
+        #expect(clock.advance(by: 1, idle: 0, sinceTyping: 1) == nil)
+        #expect(clock.remaining == 0)
+        #expect(clock.advance(by: 1, idle: 0, sinceTyping: 2) == .breakDue(long: false))  // paused 2s
+    }
+
+    @Test func typingNeverHoldsABreakPastThirtySeconds() {
+        var clock = BreakClock(interval: 30)
+        _ = clock.advance(by: 30, idle: 0, sinceTyping: 0)
+        for _ in 0..<29 { #expect(clock.advance(by: 1, idle: 0, sinceTyping: 0) == nil) }
+        #expect(clock.advance(by: 1, idle: 0, sinceTyping: 0) == .breakDue(long: false))
+        clock.finishBreak(long: false)
+        // The wait resets with the next cycle.
+        _ = clock.advance(by: 30, idle: 0, sinceTyping: 0)
+        #expect(clock.advance(by: 1, idle: 0, sinceTyping: 0) == nil)
+    }
+
     @Test func shorterIntervalClampsTheCountdown() {
         var clock = BreakClock(interval: 1200)
         clock.interval = 600

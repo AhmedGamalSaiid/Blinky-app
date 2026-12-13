@@ -24,6 +24,7 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 - 👁️ **Lives in your menu bar** and shows the minutes left until your next break.
 - 😴 **Gets sleepier** as the break gets closer, so you see it coming.
 - 🔔 **Warns you 10 seconds before** a break with a little peek under the menu bar.
+- ⌨️ **Waits while you type**: if a break is due mid-sentence, it holds until you stop typing for 2 seconds (30 seconds at most).
 - 🌫️ **Calm break screen** on every display: blurred background, countdown ring and a random joke.
 - 🧘 **Stretch break** of 5 minutes after every 2 hours of screen time.
 - 🎬 **Never interrupts** full-screen video, slideshows or calls (Zoom, Teams, FaceTime, Webex, Slack).
@@ -170,7 +171,7 @@ Quit Blinky and drag **Blinky.app** from **Applications** to the Trash.
 xcodebuild -project Blinky.xcodeproj -scheme Blinky -derivedDataPath build test
 ```
 
-The tests cover the timer logic (warning, break, idle pause, stretch break, snooze), the streak,
+The tests cover the timer logic (warning, break, typing hold, idle pause, stretch break, snooze), the streak,
 and that every message stays one short line.
 
 ### Edit the jokes
