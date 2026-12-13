@@ -7,7 +7,7 @@ struct BreakClock {
 
     var interval: TimeInterval { didSet { remaining = min(remaining, interval) } }
     var warningLead: TimeInterval = 10
-    var longBreakEvery: TimeInterval = 2 * 60 * 60
+    var longBreakEvery: TimeInterval = 60 * 60
     var idleLimit: TimeInterval = 5 * 60
     var typingGrace: TimeInterval = 2
     var maxTypingWait: TimeInterval = 30

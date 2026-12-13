@@ -79,6 +79,7 @@ final class AppModel {
     @ObservationIgnored private let overlay = OverlayController()
     @ObservationIgnored private let peek = PeekController()
     @ObservationIgnored private let windows = WindowPresenter()
+    @ObservationIgnored let prayers = PrayerReminders()
 
     init() {
         UserDefaults.standard.register(defaults: Prefs.defaults)
@@ -87,6 +88,10 @@ final class AppModel {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         startTimer()
         observeSystem()
+        prayers.onRemind = { [weak self] in self?.peek.show($0, for: 5) }
+        prayers.onAsk = { [weak self] in self?.showPrayerQuestion($0) }
+        prayers.onSettled = { [weak self] in self?.windows.close("prayer-" + $0) }
+        prayers.start()
         if !UserDefaults.standard.bool(forKey: "onboarded") {
             DispatchQueue.main.async { self.showOnboarding() }
         }
@@ -164,7 +169,18 @@ final class AppModel {
     }
 
     func showSettings() {
-        windows.show("settings", title: String(localized: "Blinky Settings")) { SettingsView() }
+        windows.show("settings", title: String(localized: "Blinky Settings")) { [prayers] in SettingsView(prayers: prayers) }
+    }
+
+    /// macOS can hide a notification's buttons, so clicking it asks again here.
+    private func showPrayerQuestion(_ window: PrayerWindow) {
+        let id = "prayer-" + window.key
+        windows.show(id, title: Messages.Prayers.name(window)) { [prayers, windows] in
+            PrayerQuestionView(window: window) { prayed in
+                if prayed { prayers.setPrayed(true, for: window) }
+                windows.close(id)
+            }
+        }
     }
 
     func showOnboarding() {
@@ -194,6 +210,8 @@ final class AppModel {
         let dt = min(now.timeIntervalSince(lastTick), 60)  // bigger gaps mean sleep, handled by notifications
         lastTick = now
 
+        // Before the early returns: Pause is for breaks only, and a held reminder catches up after the break.
+        prayers.tick(busy: session != nil || isAway, idle: Self.idleSeconds() >= clock.idleLimit)
         if session != nil { return }
         if let pausedUntil {
             if now >= pausedUntil { resume() }

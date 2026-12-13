@@ -1,0 +1,26 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocationUsageDescription": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم Blinky موقعك التقريبي لحساب مواقيت الصلاة على جهازك، ولا يرسله إلى أي جهة."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم Blinky موقعك التقريبي لحساب مواقيت الصلاة على جهازك، ولا يرسله إلى أي جهة."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

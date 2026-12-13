@@ -1,0 +1,256 @@
+import Foundation
+import Testing
+@testable import Blinky
+
+private let cairoZone = TimeZone(identifier: "Africa/Cairo")!
+private let cairo = PrayerSettings(latitude: 30.0, longitude: 31.2, method: .egyptian)
+
+private func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int, _ zone: TimeZone = cairoZone) -> Date {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = zone
+    return c.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
+}
+
+private func window(_ prayer: Prayer, _ windows: [PrayerWindow], day: Int) -> PrayerWindow {
+    windows.first { $0.prayer == prayer && $0.day.day == day }!
+}
+
+struct PrayerClockTests {
+    let noon = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func clock(_ prayer: Prayer = .dhuhr, minutes: Double = 180, friday: Bool = false, record: PrayerClock.Record? = nil) -> PrayerClock {
+        var c = PrayerClock(record: record)
+        c.windows = [PrayerWindow(prayer: prayer, day: DateComponents(year: 2027, month: 1, day: 15), isFriday: friday,
+                                  start: noon, end: noon + minutes * 60)]
+        return c
+    }
+
+    /// Ticks once a second from one minute to another and lists what was shown, and at which minute.
+    func run(_ c: inout PrayerClock, from: Int = -5, to: Int = 200) -> [String] {
+        var shown: [String] = []
+        for s in (from * 60)...(to * 60) {
+            let now = noon + Double(s)
+            _ = c.expire(at: now)
+            if let due = c.due(at: now) {
+                c.markShown(due.step, for: due.window)
+                shown.append("\(due.step)@\(s / 60)")
+            }
+        }
+        return shown
+    }
+
+    @Test func eachReminderShowsOnceAtItsTimeThenStops() {
+        var c = clock()
+        #expect(run(&c) == ["adhan@0", "checkIn@30", "lastCall@160"])  // no answer, or "Not yet": same path
+        #expect(c.record == nil)  // nothing is kept once the window ends
+    }
+
+    @Test func maghribAndFridayHaveTheirOwnCheckIn() {
+        var maghrib = clock(.maghrib, minutes: 80)
+        #expect(run(&maghrib) == ["adhan@0", "checkIn@20", "lastCall@60"])
+        var friday = clock(friday: true)
+        #expect(run(&friday) == ["adhan@0", "checkIn@60", "lastCall@160"])
+    }
+
+    @Test func prayedEndsEverythingAtAnyStep() {
+        for minute in [5, 31, 161] {
+            var c = clock()
+            _ = run(&c, to: minute)
+            c.setPrayed(true, for: c.windows[0])
+            #expect(run(&c, from: minute).isEmpty)
+        }
+    }
+
+    @Test func undoBringsBackOnlyTheLastCall() {
+        var c = clock()
+        _ = run(&c, to: 5)
+        c.setPrayed(true, for: c.windows[0])
+        #expect(run(&c, from: 5, to: 40).isEmpty)
+        c.setPrayed(false, for: c.windows[0])
+        #expect(run(&c, from: 40) == ["lastCall@160"])
+    }
+
+    @Test func wakingMidWindowShowsOnlyWhatFitsNow() {
+        for (minute, expected) in [(3, ["adhan@3", "checkIn@30", "lastCall@160"]),  // just after the adhan
+                                   (15, ["checkIn@30", "lastCall@160"]),            // before the check-in: wait
+                                   (70, ["checkIn@70", "lastCall@160"]),
+                                   (155, ["lastCall@160"]),                         // too close to the last call to ask
+                                   (170, ["lastCall@170"]),
+                                   (180, [])] {
+            var c = clock()
+            #expect(run(&c, from: minute) == expected, "from minute \(minute)")
+        }
+        #expect(clock().windows[0].minutesLeft(at: noon + 170 * 60) == 10)  // the real minutes, not 20
+    }
+
+    @Test func relaunchNeverRepeats() throws {
+        var c = clock()
+        _ = run(&c, to: 35)
+        let saved = try JSONDecoder().decode(PrayerClock.Record.self, from: JSONEncoder().encode(c.record))
+        var relaunched = clock(record: saved)
+        #expect(run(&relaunched, from: 36) == ["lastCall@160"])
+    }
+
+    @Test func shortWindowsSkipTheCheckIn() {
+        var c = clock(.fajr, minutes: 55)
+        #expect(run(&c) == ["adhan@0", "lastCall@35"])
+        var tiny = clock(.fajr, minutes: 19)
+        #expect(run(&tiny) == ["lastCall@0"])
+    }
+}
+
+struct PrayerTimetableTests {
+    /// Published times minus ours, in minutes: fajr, sunrise, dhuhr, asr, maghrib, isha.
+    func differences(_ y: Int, _ m: Int, _ d: Int, _ zone: String, _ settings: PrayerSettings, _ published: [(Int, Int)]) -> [Int] {
+        let tz = TimeZone(identifier: zone)!
+        let w = PrayerTimetable.windows(around: at(y, m, d, 12, 0, tz), settings: settings, timeZone: tz)
+        guard !w.isEmpty else { return [999] }
+        let ours = [window(.fajr, w, day: d).start, window(.fajr, w, day: d).end] + [.dhuhr, .asr, .maghrib, .isha].map { window($0, w, day: d).start }
+        return zip(ours, published).map { Int($0.timeIntervalSince(at(y, m, d, $1.0, $1.1, tz)) / 60) }
+    }
+
+    @Test func cairoMatchesTheEgyptianSurveyAuthority() {
+        let winter = differences(2026, 1, 15, "Africa/Cairo", cairo, [(5, 20), (6, 52), (12, 4), (14, 58), (17, 17), (18, 39)])
+        let summer = differences(2026, 7, 15, "Africa/Cairo", cairo, [(4, 21), (6, 4), (13, 1), (16, 37), (19, 58), (21, 29)])
+        #expect((winter + summer).allSatisfy { abs($0) <= 2 }, "\(winter) \(summer)")
+    }
+
+    @Test func makkahMatchesUmmAlQura() {
+        let s = PrayerSettings(latitude: 21.4, longitude: 39.8, method: .ummAlQura)
+        let winter = differences(2016, 1, 5, "Asia/Riyadh", s, [(5, 39), (6, 59), (12, 26), (15, 32), (17, 53), (19, 23)])
+        // 8 July 2016 was 3 Shawwal, so Isha is 90 minutes after Maghrib again.
+        let summer = differences(2016, 7, 8, "Asia/Riyadh", s, [(4, 18), (5, 44), (12, 26), (15, 43), (19, 7), (20, 37)])
+        #expect((winter + summer).allSatisfy { abs($0) <= 2 }, "\(winter) \(summer)")
+    }
+
+    /// The mosque's Fajr and Isha use its own twilight estimate, so only those two get more room.
+    @Test func londonMatchesAMosqueTimetable() {
+        let s = PrayerSettings(latitude: 51.5, longitude: -0.1, method: .moonsightingCommittee, hanafiAsr: true)
+        let winter = differences(2026, 1, 15, "Europe/London", s, [(6, 20), (7, 57), (12, 15), (14, 35), (16, 24), (18, 1)])
+        let summer = differences(2026, 6, 15, "Europe/London", s, [(2, 39), (4, 40), (13, 6), (18, 39), (21, 23), (22, 44)])
+        for d in [winter, summer] {
+            #expect(d[1...4].allSatisfy { abs($0) <= 3 }, "\(d)")
+            #expect(abs(d[0]) <= 7 && abs(d[5]) <= 11, "\(d)")
+        }
+    }
+
+    @Test func ramadanMovesIshaAtUmmAlQuraOnly() {
+        let riyadh = TimeZone(identifier: "Asia/Riyadh")!
+        func gap(_ method: PrayerSettings, _ m: Int, _ d: Int) -> Double {
+            let w = PrayerTimetable.windows(around: at(2026, m, d, 12, 0, riyadh), settings: method, timeZone: riyadh)
+            return window(.isha, w, day: d).start.timeIntervalSince(window(.maghrib, w, day: d).start) / 60
+        }
+        let makkah = PrayerSettings(latitude: 21.4, longitude: 39.8, method: .ummAlQura)
+        #expect(gap(makkah, 3, 1) == 120)  // Ramadan 1447
+        #expect(gap(makkah, 5, 1) == 90)
+    }
+
+    @Test func asrEndsAtTheRealSunset() {
+        let istanbul = TimeZone(identifier: "Europe/Istanbul")!
+        let s = PrayerSettings(latitude: 41.0, longitude: 29.0, method: .turkey)
+        let w = PrayerTimetable.windows(around: at(2026, 6, 21, 12, 0, istanbul), settings: s, timeZone: istanbul)
+        #expect(window(.maghrib, w, day: 21).start.timeIntervalSince(window(.asr, w, day: 21).end) == 7 * 60)
+    }
+
+    @Test func ishaPastMidnightBelongsToTheDayItStarted() {
+        // Cairo, 15 July 2026: Islamic midnight falls after 12:00 AM.
+        let now = at(2026, 7, 16, 0, 5)
+        var c = PrayerClock()
+        c.windows = PrayerTimetable.windows(around: now, settings: cairo, timeZone: cairoZone)
+        let isha = c.current(at: now)
+        #expect(isha?.prayer == .isha && isha?.day.day == 15)
+        // Marked before midnight, recalculated after it: still prayed.
+        var before = PrayerClock()
+        before.windows = PrayerTimetable.windows(around: at(2026, 7, 15, 23, 0), settings: cairo, timeZone: cairoZone)
+        before.setPrayed(true, for: before.current(at: at(2026, 7, 15, 23, 0))!)
+        before.windows = c.windows
+        #expect(before.expire(at: now) == nil && before.due(at: now) == nil)
+    }
+
+    @Test func clockChangesKeepTheRealTimes() {
+        // Egypt moved its clocks forward at midnight on Friday 24 April 2026.
+        let w = PrayerTimetable.windows(around: at(2026, 4, 24, 12, 0), settings: cairo, timeZone: cairoZone)
+        let gap = window(.dhuhr, w, day: 24).start.timeIntervalSince(window(.dhuhr, w, day: 23).start)
+        #expect(abs(gap - 86_400) <= 60)
+        #expect(w.count == 15 && Set(w.map(\.key)).count == 15)
+    }
+
+    @Test func anotherTimeZoneDoesNotMoveTheMoment() {
+        let now = at(2026, 7, 15, 13, 30)
+        for zone in ["Africa/Cairo", "Europe/London", "Asia/Tokyo", "America/Los_Angeles"] {
+            var c = PrayerClock()
+            c.windows = PrayerTimetable.windows(around: now, settings: cairo, timeZone: TimeZone(identifier: zone)!)
+            #expect(c.current(at: now)?.key == "2026-7-15-dhuhr", "\(zone)")
+        }
+    }
+
+    @Test func onlyFridayDhuhrIsJumuah() {
+        let w = PrayerTimetable.windows(around: at(2026, 12, 11, 12, 0), settings: cairo, timeZone: cairoZone)  // a Friday
+        #expect(w.filter(\.isJumuah).map(\.key) == ["2026-12-11-dhuhr"])
+    }
+
+    @Test func adjustmentsMoveOnePrayer() {
+        var s = cairo
+        s.adjustments = [.asr: 5]
+        let now = at(2026, 1, 15, 12, 0)
+        let plain = PrayerTimetable.windows(around: now, settings: cairo, timeZone: cairoZone)
+        let moved = PrayerTimetable.windows(around: now, settings: s, timeZone: cairoZone)
+        #expect(window(.asr, moved, day: 15).start.timeIntervalSince(window(.asr, plain, day: 15).start) == 300)
+        #expect(window(.dhuhr, moved, day: 15).start == window(.dhuhr, plain, day: 15).start)
+    }
+
+    /// Tromsø has no sunrise in December and no sunset in June. No times is better than wrong ones.
+    @Test func showsNothingWhereTimesCannotBeTrusted() {
+        let oslo = TimeZone(identifier: "Europe/Oslo")!
+        let tromso = PrayerSettings(latitude: 69.6, longitude: 19.0, method: .muslimWorldLeague)
+        for month in [6, 12] {
+            #expect(PrayerTimetable.windows(around: at(2026, month, 21, 12, 0, oslo), settings: tromso, timeZone: oslo).isEmpty)
+        }
+        for day in 0..<365 {
+            let w = PrayerTimetable.windows(around: at(2026, 1, 1, 12, 0, oslo) + Double(day) * 86_400, settings: tromso, timeZone: oslo)
+            #expect(w.allSatisfy { $0.start < $0.end && $0.end.timeIntervalSince($0.start) < 86_400 })
+        }
+    }
+}
+
+struct PrayerCopyTests {
+    private func sample(_ prayer: Prayer, friday: Bool = false) -> PrayerWindow {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        return PrayerWindow(prayer: prayer, day: DateComponents(year: 2027, month: 1, day: 15), isFriday: friday, start: start, end: start + 7200)
+    }
+
+    @Test func onlyIshaAvoidsSayingItsTimeIsOver() {
+        for prayer in Prayer.allCases {
+            let w = sample(prayer)
+            let (title, body) = Messages.Prayers.notification(.lastCall, w, at: w.end - 12 * 60 - 5)
+            #expect(body.contains("About 12 minutes left"))
+            #expect(body.contains("time is over") == (prayer != .isha))
+            #expect(title.contains("preferred time") == (prayer == .isha))
+            #expect(title.contains(Messages.Prayers.time(w.end)))
+        }
+        #expect(Messages.Prayers.lastCall(sample(.asr), at: sample(.asr).end - 70).contains("About 1 minute left"))
+        #expect(Messages.Prayers.question(sample(.dhuhr, friday: true)) == "Have you prayed Jumu'ah?")
+    }
+
+    @Test func defaultMethodFollowsTheRegion() {
+        #expect(PrayerTimetable.defaultMethod(region: "EG") == .egyptian)
+        #expect(PrayerTimetable.defaultMethod(region: "GB") == .moonsightingCommittee)
+        #expect(PrayerTimetable.defaultMethod(region: nil) == .muslimWorldLeague)
+        #expect(!PrayerTimetable.methods.contains(.tehran))
+    }
+}
+
+extension PrayerCopyTests {
+    /// The Arabic plurals are nested, which is easy to break, so check what a reader sees.
+    @Test func arabicLastCallReadsCorrectly() throws {
+        let ar = try #require(Bundle.main.path(forResource: "ar", ofType: "lproj").flatMap(Bundle.init(path:)))
+        func line(_ key: String, _ args: any CVarArg...) -> String {
+            String(format: ar.localizedString(forKey: key, value: nil, table: nil), locale: Locale(identifier: "ar@numbers=latn"), arguments: args)
+                .filter { $0 != "\u{2068}" && $0 != "\u{2069}" }  // invisible marks Foundation puts around inserted names
+        }
+        let key = "About %lld minutes left for %@. After that, its time is over."
+        #expect(line(key, 20, "الظهر") == "يتبقى نحو 20 دقيقة على انتهاء وقت صلاة الظهر، وبعدها يخرج وقتها.")
+        #expect(line(key, 5, "الفجر") == "يتبقى نحو 5 دقائق على انتهاء وقت صلاة الفجر، وبعدها يخرج وقتها.")
+        #expect(line("About %lld minutes left in Isha's preferred time.", 2) == "يتبقى نحو دقيقتين على انتهاء الوقت المختار لصلاة العشاء.")
+    }
+}

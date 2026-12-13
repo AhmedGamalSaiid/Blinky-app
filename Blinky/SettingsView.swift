@@ -4,6 +4,7 @@ import SwiftUI
 import UserNotifications
 
 struct SettingsView: View {
+    let prayers: PrayerReminders
     @AppStorage("workInterval") private var workInterval = 1200.0
     @AppStorage("breakLength") private var breakLength = 20.0
     @AppStorage("sound") private var sound = true
@@ -22,9 +23,10 @@ struct SettingsView: View {
                 Section {
                     Toggle("Chime at the start and end", isOn: $sound)
                     Toggle("Heads-up 10 seconds before", isOn: $warning)
-                    Toggle("Stretch break every 2 hours", isOn: $longBreaks)
+                    Toggle("Stretch break every hour", isOn: $longBreaks)
                     Toggle("Daily streak", isOn: $streaks)
                 }
+                PrayerSection(prayers: prayers)
                 Section {
                     Toggle(isOn: $serious) {
                         Text("Serious mode")
@@ -90,7 +92,7 @@ struct SettingsView: View {
 
             Spacer()
             if longBreaks {
-                Label("Plus a 5-minute stretch every 2 hours.", systemImage: "figure.cooldown")
+                Label("Plus a 5-minute stretch every hour.", systemImage: "figure.cooldown")
                     .font(.blinky(10, design: .default))
                     .foregroundStyle(.secondary)
                     .transition(.opacity)
@@ -116,12 +118,12 @@ struct IntervalPickers: View {
     var body: some View {
         Picker("Remind me every", selection: $workInterval) {
             ForEach([15, 20, 25, 30, 45, 60], id: \.self) { m in
-                Text(m == 20 ? "20 minutes (recommended)" : "\(m) minutes").tag(Double(m * 60))
+                Text(m == 20 ? "20 minutes (20-20-20 rule)" : "\(m) minutes").tag(Double(m * 60))
             }
         }
         Picker("Look away for", selection: $breakLength) {
             ForEach([20, 30, 45, 60], id: \.self) { s in
-                Text(s == 20 ? "20 seconds (recommended)" : "\(s) seconds").tag(Double(s))
+                Text(s == 20 ? "20 seconds (20-20-20 rule)" : "\(s) seconds").tag(Double(s))
             }
         }
     }
