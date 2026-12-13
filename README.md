@@ -19,6 +19,14 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 
 ---
 
+## 🆕 What's new in 1.4
+
+- 🕌 **Prayer reminders**: optional and off by default, with times calculated on your Mac. [How they work](#prayer-reminders).
+- 🧘 **Stretch breaks every hour**, instead of every two.
+- ⌨️ **Waits while you type** (since 1.3): a due break holds until you stop for 2 seconds (30 seconds at most).
+
+New here? See [how to install Blinky](#-install-on-your-mac).
+
 ## ✨ What it does
 
 - 👁️ **Lives in your menu bar** and shows the minutes left until your next break.
@@ -46,6 +54,10 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 | Settings | Welcome screen |
 |:---:|:---:|
 | <img src="screenshots/settings.png" width="380"> | <img src="screenshots/onboarding1.png" width="380"> |
+
+| Prayer reminders (optional) |
+|:---:|
+| <img src="screenshots/prayers.png" width="380"> |
 
 The menu bar icon slowly falls asleep as the break gets closer:
 
