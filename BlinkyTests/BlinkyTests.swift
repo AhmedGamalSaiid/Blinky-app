@@ -31,6 +31,26 @@ struct BreakClockTests {
         #expect(clock.activeSinceLongBreak == 0)
     }
 
+    @Test func hourlyBreaksAlternateWithStretches() {
+        var clock = BreakClock(interval: 3600)
+        for long in [false, true, false, true] {
+            #expect(runToBreak(&clock) == .breakDue(long: long))
+            clock.finishBreak(long: long)
+        }
+    }
+
+    @Test func stretchIntervalMatchesWhatTheClockDoes() {
+        for (minutes, expected) in [(15.0, 60.0), (20, 60), (25, 75), (30, 60), (45, 90), (60, 120)] {
+            var clock = BreakClock(interval: minutes * 60)
+            var breaks = 1.0
+            while runToBreak(&clock) == .breakDue(long: false) {
+                clock.finishBreak(long: false)
+                breaks += 1
+            }
+            #expect(breaks * minutes == expected && clock.stretchInterval == expected * 60, "\(minutes)")
+        }
+    }
+
     @Test func asksAfterThreeIdleMinutesThenPauses() {
         var clock = BreakClock(interval: 600)
         _ = clock.advance(by: 100, idle: 179)
