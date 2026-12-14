@@ -37,7 +37,7 @@ Pick the canvas page you need:
 | Break end | `AppModel.finishBreak` | Auto-finish after length; done line; streak recorded; overlay closes after **2.4 s** |
 | Overlay fades | `OverlayController.show/hide` | 0.6 s in, 0.6 s out; one `KeyPanel` per screen at `.screenSaver`; key on main screen |
 | Peek panel | `PeekController` | Borderless, `.statusBar`, click-through, anchored under the status item, hide 0.4 s, VoiceOver announcement |
-| Stretch | `BreakClock` | 300 s after 2 h active, when `longBreaks` |
+| Stretch | `BreakClock` | 300 s at the first break after 1 h active, never twice in a row, when `longBreaks` |
 | Focus guard | `FocusGuard` | Defers to a notification instead of the overlay |
 | Serious mode | `Messages.Serious` | Copy swap only |
 | Arabic | `Typography.swift` | thmanyah sans, Latin digits, mirrored layout |

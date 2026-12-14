@@ -18,8 +18,8 @@ private func window(_ prayer: Prayer, _ windows: [PrayerWindow], day: Int) -> Pr
 struct PrayerClockTests {
     let noon = Date(timeIntervalSince1970: 1_800_000_000)
 
-    func clock(_ prayer: Prayer = .dhuhr, minutes: Double = 180, friday: Bool = false, record: PrayerClock.Record? = nil) -> PrayerClock {
-        var c = PrayerClock(record: record)
+    func clock(_ prayer: Prayer = .dhuhr, minutes: Double = 180, friday: Bool = false, records: [PrayerClock.Record] = []) -> PrayerClock {
+        var c = PrayerClock(records: records)
         c.windows = [PrayerWindow(prayer: prayer, day: DateComponents(year: 2027, month: 1, day: 15), isFriday: friday,
                                   start: noon, end: noon + minutes * 60)]
         return c
@@ -42,7 +42,10 @@ struct PrayerClockTests {
     @Test func eachReminderShowsOnceAtItsTimeThenStops() {
         var c = clock()
         #expect(run(&c) == ["adhan@0", "checkIn@30", "lastCall@160"])  // no answer, or "Not yet": same path
-        #expect(c.record == nil)  // nothing is kept once the window ends
+        #expect(c.expire(at: noon + 200 * 60).isEmpty)  // an ended window is reported only once
+        c.windows = PrayerTimetable.windows(around: at(2027, 1, 20, 12, 0), settings: cairo, timeZone: cairoZone)
+        _ = c.expire(at: at(2027, 1, 20, 12, 0))
+        #expect(c.records.isEmpty)  // and forgotten once the timetable moves on
     }
 
     @Test func maghribAndFridayHaveTheirOwnCheckIn() {
@@ -86,9 +89,23 @@ struct PrayerClockTests {
     @Test func relaunchNeverRepeats() throws {
         var c = clock()
         _ = run(&c, to: 35)
-        let saved = try JSONDecoder().decode(PrayerClock.Record.self, from: JSONEncoder().encode(c.record))
-        var relaunched = clock(record: saved)
+        let saved = try JSONDecoder().decode([PrayerClock.Record].self, from: JSONEncoder().encode(c.records))
+        var relaunched = clock(records: saved)
         #expect(run(&relaunched, from: 36) == ["lastCall@160"])
+    }
+
+    @Test func movingAsrLaterKeepsDhuhrPrayedAndDoesNotRepeatAsr() {
+        func windows(asr: Double) -> [PrayerWindow] {
+            let day = DateComponents(year: 2027, month: 1, day: 15)
+            return [PrayerWindow(prayer: .dhuhr, day: day, isFriday: false, start: noon, end: noon + asr * 60),
+                    PrayerWindow(prayer: .asr, day: day, isFriday: false, start: noon + asr * 60, end: noon + 400 * 60)]
+        }
+        var c = PrayerClock()
+        c.windows = windows(asr: 180)
+        c.setPrayed(true, for: c.windows[0])
+        #expect(run(&c, from: 175, to: 182) == ["adhan@180"])
+        c.windows = windows(asr: 185)
+        #expect(run(&c, from: 182, to: 190).isEmpty)
     }
 
     @Test func shortWindowsSkipTheCheckIn() {
@@ -164,7 +181,7 @@ struct PrayerTimetableTests {
         before.windows = PrayerTimetable.windows(around: at(2026, 7, 15, 23, 0), settings: cairo, timeZone: cairoZone)
         before.setPrayed(true, for: before.current(at: at(2026, 7, 15, 23, 0))!)
         before.windows = c.windows
-        #expect(before.expire(at: now) == nil && before.due(at: now) == nil)
+        #expect(before.expire(at: now).isEmpty && before.due(at: now) == nil)
     }
 
     @Test func clockChangesKeepTheRealTimes() {
@@ -210,6 +227,14 @@ struct PrayerTimetableTests {
             let w = PrayerTimetable.windows(around: at(2026, 1, 1, 12, 0, oslo) + Double(day) * 86_400, settings: tromso, timeZone: oslo)
             #expect(w.allSatisfy { $0.start < $0.end && $0.end.timeIntervalSince($0.start) < 86_400 })
         }
+    }
+}
+
+struct PlaceFieldsTests {
+    @Test func readsWholeNumbersOnly() {
+        for latitude in ["30.5", "30,5", "٣٠٫٥", " 30.5 "] { #expect(PlaceFields.place(latitude, "31.2")?.0 == 30.5, "\(latitude)") }
+        #expect(PlaceFields.place("-33.9", "−18.4")?.1 == -18.4)
+        for bad in ["33.9S", "30.5N", "", "91", "1,234.5"] { #expect(PlaceFields.place(bad, "0") == nil, "\(bad)") }
     }
 }
 

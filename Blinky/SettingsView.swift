@@ -23,7 +23,7 @@ struct SettingsView: View {
                 Section {
                     Toggle("Chime at the start and end", isOn: $sound)
                     Toggle("Heads-up 10 seconds before", isOn: $warning)
-                    Toggle("Stretch break every hour", isOn: $longBreaks)
+                    Toggle("Stretch breaks", isOn: $longBreaks)
                     Toggle("Daily streak", isOn: $streaks)
                 }
                 PrayerSection(prayers: prayers)
@@ -92,7 +92,7 @@ struct SettingsView: View {
 
             Spacer()
             if longBreaks {
-                Label("Plus a 5-minute stretch every hour.", systemImage: "figure.cooldown")
+                Label("Plus a 5-minute stretch every \(Int(BreakClock(interval: max(5, workInterval)).stretchInterval / 60)) minutes.", systemImage: "figure.cooldown")
                     .font(.blinky(10, design: .default))
                     .foregroundStyle(.secondary)
                     .transition(.opacity)

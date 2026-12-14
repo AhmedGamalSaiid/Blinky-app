@@ -15,6 +15,7 @@ struct BreakClock {
     private(set) var remaining: TimeInterval
     private(set) var activeSinceLongBreak: TimeInterval = 0
     private(set) var isIdle = false
+    private var hadShortBreak = false  // since the last stretch, so a 60-minute interval alternates
     private var warned = false
     private var typingWait: TimeInterval = 0
 
@@ -25,6 +26,9 @@ struct BreakClock {
 
     /// How far through the current cycle we are, 0...1. Drives the sleepy menu bar eye.
     var progress: Double { min(1, max(0, 1 - remaining / interval)) }
+
+    /// How often a stretch really comes: at the first break after `longBreakEvery`, and never twice in a row.
+    var stretchInterval: TimeInterval { max(2, (longBreakEvery / interval).rounded(.up)) * interval }
 
     /// `sinceTyping` is seconds since the last key press: a due break holds while you type, up to `maxTypingWait`.
     mutating func advance(by dt: TimeInterval, idle: TimeInterval, sinceTyping: TimeInterval = .infinity,
@@ -44,7 +48,7 @@ struct BreakClock {
         if remaining <= 0 {
             if wasDue { typingWait += dt }
             if sinceTyping < typingGrace && typingWait < maxTypingWait { return nil }
-            return .breakDue(long: longBreaks && activeSinceLongBreak >= longBreakEvery)
+            return .breakDue(long: longBreaks && hadShortBreak && activeSinceLongBreak >= longBreakEvery)
         }
         if !warned && remaining <= warningLead {
             warned = true
@@ -57,6 +61,7 @@ struct BreakClock {
     mutating func restartFresh() {
         startCycle()
         activeSinceLongBreak = 0
+        hadShortBreak = false
     }
 
     mutating func startCycle(length: TimeInterval? = nil) {
@@ -67,6 +72,7 @@ struct BreakClock {
 
     mutating func finishBreak(long: Bool) {
         startCycle()
+        hadShortBreak = !long
         if long { activeSinceLongBreak = 0 }
     }
 }
