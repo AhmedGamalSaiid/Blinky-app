@@ -73,7 +73,6 @@ enum Messages {
     static let stretchHint = String(localized: "Stand up, stretch, and walk around for a bit.")
 
     /// Prayer reminders. Same words in every mode: no jokes, no guilt, and no rulings.
-    /// Isha stays valid until dawn in all four schools, so its last call says "preferred time", never that its time is over.
     enum Prayers {
         static let yes = String(localized: "Yes, I prayed")
         static let notYet = String(localized: "Not yet")
@@ -93,13 +92,11 @@ enum Messages {
         }
         static func question(_ w: PrayerWindow) -> String { String(localized: "Have you prayed \(name(w))?") }
         static func ends(_ w: PrayerWindow) -> String {
-            w.prayer == .isha ? String(localized: "Isha's preferred time ends at \(time(w.end)).")
-                : String(localized: "\(name(w)) ends at \(time(w.end)).")
+            String(localized: "\(name(w)) ends at \(time(w.end)).")
         }
         static func lastCall(_ w: PrayerWindow, at now: Date) -> String {
             let minutes = w.minutesLeft(at: now)
-            return w.prayer == .isha ? String(localized: "About \(minutes) minutes left in Isha's preferred time.", locale: .blinky)
-                : String(localized: "About \(minutes) minutes left for \(name(w)). After that, its time is over.", locale: .blinky)
+            return String(localized: "About \(minutes) minutes left for \(name(w)). After that, its time is over.", locale: .blinky)
         }
 
         static func notification(_ step: PrayerStep, _ w: PrayerWindow, at now: Date) -> (title: String, body: String) {

@@ -44,10 +44,9 @@ enum PrayerTimetable {
 
         var all: [PrayerWindow] = []
         for (day, next) in zip(days, days.dropFirst()) {
-            let midnight = day.sunset + next.fajr.timeIntervalSince(day.sunset) / 2  // Islamic midnight: half the night
             for (prayer, start, end) in [
                 (Prayer.fajr, day.fajr, day.sunrise), (.dhuhr, day.dhuhr, day.asr), (.asr, day.asr, day.sunset),
-                (.maghrib, day.maghrib, day.isha), (.isha, day.isha, midnight),
+                (.maghrib, day.maghrib, day.twilightEnd), (.isha, day.isha, next.fajr),
             ] {
                 all.append(PrayerWindow(prayer: prayer, day: day.date, isFriday: day.isFriday, start: start, end: end))
             }
@@ -59,7 +58,7 @@ enum PrayerTimetable {
     private struct Day {
         let date: DateComponents
         let isFriday: Bool
-        let fajr, sunrise, dhuhr, asr, sunset, maghrib, isha: Date
+        let fajr, sunrise, dhuhr, asr, sunset, maghrib, twilightEnd, isha: Date
 
         init?(_ start: Date, _ calendar: Calendar, _ s: PrayerSettings) {
             date = calendar.dateComponents([.year, .month, .day], from: start)
@@ -73,18 +72,21 @@ enum PrayerTimetable {
             func minutes(_ prayer: Prayer) -> Int { s.adjustments[prayer] ?? 0 }
             p.adjustments = PrayerAdjustments(fajr: minutes(.fajr), dhuhr: minutes(.dhuhr), asr: minutes(.asr),
                                               maghrib: minutes(.maghrib), isha: minutes(.isha))
+            var ramadanDelay = 0
             if s.method == .ummAlQura {
                 var hijri = Calendar(identifier: .islamicUmmAlQura)
                 hijri.timeZone = calendar.timeZone
                 // Umm al-Qura's Isha is 120 minutes after Maghrib in Ramadan instead of 90.
-                if hijri.component(.month, from: start + 12 * 3600) == 9 { p.adjustments.isha += 30 }
+                if hijri.component(.month, from: start + 12 * 3600) == 9 { ramadanDelay = 30 }
             }
+            p.adjustments.isha += ramadanDelay
             // Some methods start Maghrib 3 to 7 safety minutes after sunset. Asr ends at the real one.
             let plain = CalculationMethod.muslimWorldLeague.params
             guard let t = PrayerTimes(coordinates: place, date: date, calculationParameters: p),
                   let sun = PrayerTimes(coordinates: place, date: date, calculationParameters: plain) else { return nil }
             (fajr, sunrise, dhuhr, asr, isha) = (t.fajr, t.sunrise, t.dhuhr, t.asr, t.isha)
             maghrib = t.maghrib
+            twilightEnd = t.isha - TimeInterval(ramadanDelay * 60)  // twilight doesn't last longer in Ramadan
             sunset = min(sun.maghrib, t.maghrib)
         }
     }
