@@ -349,70 +349,6 @@
         }
       }
     },
-    "About %lld minutes left in Isha's preferred time.": {
-      "localizations": {
-        "ar": {
-          "variations": {
-            "plural": {
-              "zero": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "يتبقى نحو %lld دقيقة على انتهاء الوقت المختار لصلاة العشاء."
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "يتبقى نحو دقيقة واحدة على انتهاء الوقت المختار لصلاة العشاء."
-                }
-              },
-              "two": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "يتبقى نحو دقيقتين على انتهاء الوقت المختار لصلاة العشاء."
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "يتبقى نحو %lld دقائق على انتهاء الوقت المختار لصلاة العشاء."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "يتبقى نحو %lld دقيقة على انتهاء الوقت المختار لصلاة العشاء."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "يتبقى نحو %lld دقيقة على انتهاء الوقت المختار لصلاة العشاء."
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "About %lld minute left in Isha's preferred time."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "About %lld minutes left in Isha's preferred time."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Adjust %@": {
       "localizations": {
         "ar": {
@@ -989,16 +925,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "العشاء"
-          }
-        }
-      }
-    },
-    "Isha's preferred time ends at %@.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ينتهي الوقت المختار لصلاة العشاء الساعة %@."
           }
         }
       }

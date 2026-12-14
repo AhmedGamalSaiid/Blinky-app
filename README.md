@@ -175,8 +175,8 @@ video it's a silent notification, and the card waits until you're done.
 
 Times are calculated on your Mac with the method used in your region. Mosques can differ by a few minutes, so
 adjust each prayer to match yours. Above about 48° latitude, Fajr and Isha are estimates for part of the year, and
-near the poles Blinky says so instead of showing times it can't trust. Isha's last reminder is for its preferred
-time, up to Islamic midnight. How the timings were chosen: [`docs/research/prayer-times.md`](docs/research/prayer-times.md).
+near the poles Blinky says so instead of showing times it can't trust. Isha lasts until dawn, so its last
+reminder comes about 20 minutes before Fajr. How the timings were chosen: [`docs/research/prayer-times.md`](docs/research/prayer-times.md).
 
 ---
 

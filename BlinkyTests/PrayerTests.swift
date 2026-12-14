@@ -180,6 +180,14 @@ struct PrayerTimetableTests {
         let makkah = PrayerSettings(latitude: 21.4, longitude: 39.8, method: .ummAlQura)
         #expect(gap(makkah, 3, 1) == 120)  // Ramadan 1447
         #expect(gap(makkah, 5, 1) == 90)
+
+        // Maghrib ends when twilight does, so Ramadan's extra 30 minutes only delay Isha's adhan.
+        func maghribLength(_ m: Int, _ d: Int) -> Double {
+            let w = PrayerTimetable.windows(around: at(2026, m, d, 12, 0, riyadh), settings: makkah, timeZone: riyadh)
+            let maghrib = window(.maghrib, w, day: d)
+            return maghrib.end.timeIntervalSince(maghrib.start) / 60
+        }
+        #expect(maghribLength(3, 1) == 90 && maghribLength(5, 1) == 90)
     }
 
     @Test func asrEndsAtTheRealSunset() {
@@ -189,8 +197,16 @@ struct PrayerTimetableTests {
         #expect(window(.maghrib, w, day: 21).start.timeIntervalSince(window(.asr, w, day: 21).end) == 7 * 60)
     }
 
+    @Test func ishaEndsAtTheNextFajr() {
+        let w = PrayerTimetable.windows(around: at(2026, 7, 15, 12, 0), settings: cairo, timeZone: cairoZone)
+        #expect(window(.isha, w, day: 15).end == window(.fajr, w, day: 16).start)
+        var c = PrayerClock()
+        c.windows = w
+        #expect(c.current(at: at(2026, 7, 16, 3, 0))?.prayer == .isha)
+    }
+
     @Test func ishaPastMidnightBelongsToTheDayItStarted() {
-        // Cairo, 15 July 2026: Islamic midnight falls after 12:00 AM.
+        // Cairo, 15 July 2026: Isha runs on past 12:00 AM.
         let now = at(2026, 7, 16, 0, 5)
         var c = PrayerClock()
         c.windows = PrayerTimetable.windows(around: now, settings: cairo, timeZone: cairoZone)
@@ -264,13 +280,13 @@ struct PrayerCopyTests {
         return PrayerWindow(prayer: prayer, day: DateComponents(year: 2027, month: 1, day: 15), isFriday: friday, start: start, end: start + 7200)
     }
 
-    @Test func onlyIshaAvoidsSayingItsTimeIsOver() {
+    @Test func everyPrayerSaysItsTimeIsOver() {
         for prayer in Prayer.allCases {
             let w = sample(prayer)
             let (title, body) = Messages.Prayers.notification(.lastCall, w, at: w.end - 12 * 60 - 5)
             #expect(body.contains("About 12 minutes left"))
-            #expect(body.contains("time is over") == (prayer != .isha))
-            #expect(title.contains("preferred time") == (prayer == .isha))
+            #expect(body.contains("time is over") && !body.contains("preferred time"))
+            #expect(!title.contains("preferred time"))
             #expect(title.contains(Messages.Prayers.time(w.end)))
         }
         #expect(Messages.Prayers.lastCall(sample(.asr), at: sample(.asr).end - 70).contains("About 1 minute left"))
@@ -296,9 +312,9 @@ extension PrayerCopyTests {
         let key = "About %lld minutes left for %@. After that, its time is over."
         #expect(line(key, 20, "الظهر") == "يتبقى نحو 20 دقيقة على انتهاء وقت صلاة الظهر، وبعدها يخرج وقتها.")
         #expect(line(key, 5, "الفجر") == "يتبقى نحو 5 دقائق على انتهاء وقت صلاة الفجر، وبعدها يخرج وقتها.")
+        #expect(line(key, 2, "العشاء") == "يتبقى نحو دقيقتين على انتهاء وقت صلاة العشاء، وبعدها يخرج وقتها.")
         #expect(line("All set. No more reminders for %@.", "الظهر") == "تمّ. لا مزيد من التذكيرات بصلاة الظهر.")
         #expect(line("That's okay. %@", "ينتهي وقت صلاة الظهر الساعة 2:38 م.") == "لا بأس. ينتهي وقت صلاة الظهر الساعة 2:38 م.")
-        #expect(line("About %lld minutes left in Isha's preferred time.", 2) == "يتبقى نحو دقيقتين على انتهاء الوقت المختار لصلاة العشاء.")
     }
 }
 

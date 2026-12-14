@@ -10,8 +10,8 @@ Checked 13 December 2026. Every source listed was opened. Blinky is not a religi
 | Dhuhr | Just after solar noon | 30 min | 20 min before | Start of Asr | "time" |
 | Jumu'ah (Friday) | As Dhuhr | 60 min | 20 min before | Start of Asr | "time" |
 | Asr | Shadow length 1 (or 2, Hanafi) | 30 min | 20 min before | True sunset | "time" |
-| Maghrib | Sunset | 20 min | 20 min before | Start of Isha | "time" |
-| Isha | End of twilight | 30 min | 20 min before | Islamic midnight | **"preferred time"** |
+| Maghrib | Sunset | 20 min | 20 min before | End of twilight (Isha's adhan, less Umm al-Qura's 30 Ramadan minutes) | "time" |
+| Isha | End of twilight | 30 min | 20 min before | True dawn (next day's Fajr) | "time" |
 
 If less than 10 minutes would separate the check-in from the last call, only the last call is shown.
 
@@ -37,9 +37,17 @@ Sources: Islamweb fatwas [32380](https://www.islamweb.net/ar/fatwa/32380/) (pref
 
 All four schools accept Asr as on time until sunset. Delaying it past the yellowing without an excuse is disliked (Shafi'i, Hanafi) or sinful (Maliki, Hanbali). So Asr's last call is accurate, but it arrives inside the disliked period. The check-in, 30 minutes after the adhan, is the reminder that protects the preferred time. The last call should not add a ruling.
 
-### Isha: use Islamic midnight, and say "preferred time"
+### Isha: use true dawn
 
-All four schools keep Isha valid until dawn (Hanbalis and Malikis call it sinful to delay past the preferred time without an excuse), so "its time is over" at midnight would be **wrong** for most users. Waiting for dawn would put the last call around 4 am. Half the night is the latest preferred end in the hadith above and in [Dar al-Ifta fatwa 17670](https://www.dar-alifta.org/ar/fatwa/details/17670), which also defines it: halfway from sunset to dawn, not 12:00. The approved wording "After that, its time is over" must not be used for Isha.
+A window ends when the prayer stops being on time and becomes a make-up, not when its preferred time ends. [Islamweb 71957](https://www.islamweb.net/ar/fatwa/71957/) says Isha ends at true dawn in all four schools, quoting Ibn Qudamah (Hanbali), al-Kasani (Hanafi), Illaysh (Maliki) and al-Nawawi (Shafi'i), and calls this the stronger view. "Until the middle of the night" in Muslim is explained as the preferred time ([HadeethEnc 10596](https://hadeethenc.com/ar/browse/hadith/10596), which also lists midnight as the end among its lessons, so it carries both views). Abu Qatada's hadith (Muslim 681) puts negligence at delaying a prayer until the next one's time, and [IslamOnline](https://fiqh.islamonline.net/آخر-وقت-صلاة-العشاء/) applies it to every prayer except Fajr. Al-Azhar's fatwa committee calls dawn the stronger view and the one given in fatwa; after the Fajr adhan it is a make-up by agreement ([news report](https://www.elbalad.news/5880962), not the original fatwa).
+
+**The other view.** Some scholars, Ibn Hazm among them, end Isha at midnight. Delaying past midnight without an excuse is also disliked or sinful in several schools. The app states only when the time ends and gives no ruling on delay.
+
+**Side effect.** Isha's last call lands 20 minutes before dawn, so most people are asleep or away and won't see it. The check-in, 30 minutes after the adhan, is the reminder that matters.
+
+### Maghrib at Umm al-Qura in Ramadan
+
+Maghrib ends when twilight does, which is Isha's adhan. Umm al-Qura sets Isha 90 minutes after Maghrib, and 120 in Ramadan ([PrayTimes.org](https://praytimes.org/calculation)). Twilight does not last longer in Ramadan, so Maghrib still ends at 90 and Isha's adhan stays at 120. That last step is our reasoning, not a quoted ruling. Between the two, no prayer is current.
 
 ## 2. Check-in delay
 
@@ -126,13 +134,13 @@ Above about 48°, twilight may not end in summer, so Fajr and Isha become estima
 
 Calculated with the defaults above. Where two numbers are shown they are standard Asr / Hanafi Asr.
 
-| City | Fajr | Dhuhr | Asr | Maghrib | Isha to midnight |
+| City | Fajr | Dhuhr | Asr | Maghrib | Isha to dawn |
 |---|---|---|---|---|---|
-| Cairo | 86 | 167 / 208 | 138 / 96 | 77 | 151 |
-| Makkah | 76 | 184 / 229 | 140 / 95 | 90 | 183 |
-| London | 93 | 94 / 124 | 135 / 106 | 63 | 82 |
-| Stockholm | 46 | 55 / 74 | 126 / 106 | 46 | 93 |
-| Reykjavik | 24 | 19 / 28 | 101 / 93 | 24 | 50 |
+| Cairo | 86 | 167 / 208 | 138 / 96 | 77 | 396 |
+| Makkah | 76 | 184 / 229 | 140 / 95 | 90 | 455 |
+| London | 93 | 94 / 124 | 135 / 106 | 63 | 241 |
+| Stockholm | 46 | 55 / 74 | 126 / 106 | 46 | 231 |
+| Reykjavik | 24 | 19 / 28 | 101 / 93 | 24 | 124 |
 
 A window needs 60 minutes for all three reminders (50 for Maghrib, 90 for Jumu'ah). Cairo, Makkah and London always have that. In Stockholm, Fajr is last call only on 72 days a year and Maghrib on 36.
 
@@ -140,4 +148,5 @@ A window needs 60 minutes for all three reminders (50 for Maghrib, 90 for Jumu'a
 
 - dorar.net, sunnah.com, binbaz.org.sa, islamqa.info and ummulqura.org.sa could not be opened, so none is cited.
 - No official figure for how long after the adhan people finish praying was found.
-- A scholar the user trusts should review the Isha wording and the Arabic copy before release.
+- Isha ending at dawn rather than midnight is the stronger view, not the only one. A scholar the user trusts should review it and the Arabic copy before release.
+- Some methods publish sunrise early as a safety margin (Turkey 7 minutes, the UAE 3), so Fajr's window ends slightly early there, never late.
