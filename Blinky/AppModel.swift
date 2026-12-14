@@ -103,6 +103,7 @@ final class AppModel {
             case "break": self.startBreak()
             case "stretch": self.startBreak(long: true)
             case "warning": self.peek.show(Say.warning, for: 30, style: .warning)
+            case "question": self.askStillThere()
             case "snooze": self.peek.show(Say.snooze(2), for: 30, style: .reply(PeekStyle.replyMood(2, serious: Prefs.serious)))
             default: break
             }
@@ -211,7 +212,7 @@ final class AppModel {
         lastTick = now
 
         // Before the early returns: Pause is for breaks only, and a held reminder catches up after the break.
-        prayers.tick(busy: session != nil || isAway, idle: Self.idleSeconds() >= clock.idleLimit)
+        prayers.tick(busy: session != nil || isAway, idle: Self.idleSeconds() >= clock.restLimit)
         if session != nil { return }
         if let pausedUntil {
             if now >= pausedUntil { resume() }
@@ -231,10 +232,19 @@ final class AppModel {
             } else {
                 startBreak(long: long)
             }
-        case .cameBack?, nil:
+        case .stillThere?:
+            if !FocusGuard.shouldDefer() { askStillThere() }
+        case .cameBack?:
+            if peek.style == .question { peek.hide() }  // a prayer reminder may have taken its place
+        case nil:
             break
         }
         updateIcon()
+    }
+
+    /// Any key or mouse move is a yes; the bubble leaves by itself when the clock pauses.
+    private func askStillThere() {
+        peek.show(Messages.stillThere, for: clock.idleLimit - clock.askAfter, style: .question)
     }
 
     private func finishBreak() {
