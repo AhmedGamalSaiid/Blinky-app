@@ -45,6 +45,22 @@ struct PrayerClockTests {
         #expect(c.record == nil)  // nothing is kept once the window ends
     }
 
+    @Test func cardWaitsForACallAndShowsOnlyTheLatestThatStillFits() {
+        var c = clock()
+        let w = c.windows[0]
+        #expect(c.releaseCard(at: noon) == nil)
+        c.holdCard(.adhan, for: w)
+        c.holdCard(.checkIn, for: w)
+        #expect(c.releaseCard(at: noon + 45 * 60)?.step == .checkIn)
+        #expect(!c.hasHeldCard)  // once
+
+        c.holdCard(.adhan, for: w)
+        #expect(c.releaseCard(at: w.end) == nil)  // the call outlasted the prayer's time
+        c.holdCard(.adhan, for: w)
+        c.setPrayed(true, for: w)
+        #expect(c.releaseCard(at: noon + 60) == nil)
+    }
+
     @Test func maghribAndFridayHaveTheirOwnCheckIn() {
         var maghrib = clock(.maghrib, minutes: 80)
         #expect(run(&maghrib) == ["adhan@0", "checkIn@20", "lastCall@60"])
@@ -251,6 +267,56 @@ extension PrayerCopyTests {
         let key = "About %lld minutes left for %@. After that, its time is over."
         #expect(line(key, 20, "الظهر") == "يتبقى نحو 20 دقيقة على انتهاء وقت صلاة الظهر، وبعدها يخرج وقتها.")
         #expect(line(key, 5, "الفجر") == "يتبقى نحو 5 دقائق على انتهاء وقت صلاة الفجر، وبعدها يخرج وقتها.")
+        #expect(line("All set. No more reminders for %@.", "الظهر") == "تمّ. لا مزيد من التذكيرات بصلاة الظهر.")
+        #expect(line("That's okay. %@", "ينتهي وقت صلاة الظهر الساعة 2:38 م.") == "لا بأس. ينتهي وقت صلاة الظهر الساعة 2:38 م.")
         #expect(line("About %lld minutes left in Isha's preferred time.", 2) == "يتبقى نحو دقيقتين على انتهاء الوقت المختار لصلاة العشاء.")
+    }
+}
+
+@MainActor struct PrayerSceneTests {
+    private func window(_ prayer: Prayer, _ y: Int, _ m: Int, _ d: Int, friday: Bool = false) -> PrayerWindow {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        return PrayerWindow(prayer: prayer, day: DateComponents(year: y, month: m, day: d), isFriday: friday, start: start, end: start + 7200)
+    }
+
+    @Test func eachStepHasItsSceneAndOnlyJumuahIsLarger() {
+        for prayer in Prayer.allCases {
+            let w = window(prayer, 2026, 12, 18, friday: true)
+            #expect(PrayerScene(step: .adhan, w).kind == .adhan)
+            #expect(PrayerScene(step: .checkIn, w).kind == .checkIn)
+            #expect(PrayerScene(step: .lastCall, w).kind == .lastCall)
+            #expect(PrayerScene(.prayed, w).prayer == prayer)
+            #expect(PrayerScene(.prayed, w).isJumuah == (prayer == .dhuhr))
+        }
+    }
+
+    /// Ramadan 1448 starts on 8 February 2027, so its first night is the evening of the 7th. Eid is on 9 March.
+    @Test func ramadanStartsAndEndsAtSunset() {
+        func lantern(_ prayer: Prayer, _ m: Int, _ d: Int) -> Bool { PrayerScene(.adhan, window(prayer, 2027, m, d)).isRamadan }
+        #expect(!lantern(.asr, 2, 7))
+        #expect(lantern(.maghrib, 2, 7))
+        #expect(lantern(.fajr, 2, 8))
+        let eve = (1...12).first { !lantern(.maghrib, 3, $0) }!  // the evening before Eid
+        #expect(lantern(.asr, 3, eve) && !lantern(.isha, 3, eve) && !lantern(.fajr, 3, eve + 1))
+    }
+
+    @Test func theSunOnlySinksAndHidesAtFajrAndMaghrib() {
+        for prayer in Prayer.allCases {
+            let suns = [PrayerScene.Kind.adhan, .checkIn, .lastCall].map { PrayerScene($0, window(prayer, 2026, 12, 13)).sun }
+            if prayer == .fajr || prayer == .maghrib {
+                #expect(suns == [nil, nil, nil])
+            } else {
+                #expect(suns.compactMap { $0 }.count == 3 && suns.compactMap { $0 } == suns.compactMap { $0 }.sorted())
+            }
+        }
+    }
+
+    /// Cues run one after another, so one out of order would play late. Answers must fit their 3.5 s card.
+    @Test func cuesAreInOrderAndFitTheCard() {
+        for kind in PrayerScene.Kind.allCases {
+            let times = PrayerSceneView.cues(kind, toMosque: -1).map(\.at)
+            #expect(times == times.sorted())
+            #expect(times.last! < (kind == .prayed || kind == .notYet ? 3 : 4.5))
+        }
     }
 }

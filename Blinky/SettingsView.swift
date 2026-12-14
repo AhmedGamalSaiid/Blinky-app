@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage("longBreaks") private var longBreaks = true
     @AppStorage("streaks") private var streaks = true
     @AppStorage("serious") private var serious = false
+    @AppStorage("prayers") private var prayerReminders = false
     @State private var sample = Say.breakTitle(long: false)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
@@ -70,7 +71,8 @@ struct SettingsView: View {
                         .padding(.top, 12)
                 }
                 .overlay(alignment: .bottomTrailing) {
-                    BlinkyView(mood: .lookingAway, size: 96)
+                    BlinkyView(mood: .lookingAway, size: 96, cap: prayerReminders)
+                        .animation(reduceMotion ? .easeInOut(duration: Motion.base) : Motion.pop, value: prayerReminders)
                         .scaleEffect(x: Font.isArabic ? -1 : 1)
                         .offset(y: 6)
                         .padding(.trailing, 14)

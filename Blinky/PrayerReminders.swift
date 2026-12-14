@@ -37,8 +37,9 @@ final class PrayerReminders: NSObject {
     private(set) var settings: PrayerSettings?
     private(set) var timeZoneMoved = false
 
-    @ObservationIgnored var onRemind: (String) -> Void = { _ in }       // a visual hint next to the notification
+    @ObservationIgnored var onRemind: (String, PrayerScene) -> Void = { _, _ in }  // a visual hint next to the notification
     @ObservationIgnored var onAsk: (PrayerWindow) -> Void = { _ in }    // the notification itself was clicked
+    @ObservationIgnored var onAnswer: (Bool, PrayerWindow) -> Void = { _, _ in }  // one of the notification's buttons
     @ObservationIgnored var onSettled: (String) -> Void = { _ in }      // prayed, or the window ended
     @ObservationIgnored private var isOn = false
     @ObservationIgnored private var calculatedFor: (PrayerSettings?, Date, TimeZone)?
@@ -89,13 +90,19 @@ final class PrayerReminders: NSObject {
             settle(ended)
             save()
         }
-        guard !busy, let due = clock.due(at: now), !Self.screenIsLocked else { return }
+        let due = clock.due(at: now)
+        guard !busy, due != nil || clock.hasHeldCard, !Self.screenIsLocked else { return }
         let deferring = FocusGuard.shouldDefer()
         if idle && !deferring { return }  // nobody there. During a film or call, no input doesn't mean away.
-        clock.markShown(due.step, for: due.window)
-        save()
-        post(due.step, for: due.window, at: now, quietly: deferring)
-        if !deferring { onRemind(Messages.Prayers.hint(due.step, due.window, at: now)) }
+        if let due {
+            clock.markShown(due.step, for: due.window)
+            save()
+            post(due.step, for: due.window, at: now, quietly: deferring)
+            clock.holdCard(due.step, for: due.window)
+        }
+        if !deferring, let card = clock.releaseCard(at: now) {
+            onRemind(Messages.Prayers.hint(card.step, card.window, at: now), PrayerScene(step: card.step, card.window))
+        }
     }
 
     /// Recalculates when the day, time zone, place or any setting changed, so sleep and clock changes need no special care.
@@ -131,9 +138,10 @@ final class PrayerReminders: NSObject {
         // An answer to an old notification, after the window ended, changes nothing.
         guard let window = clock.current(at: Date()), window.key == key, !clock.isPrayed(window) else { return }
         switch action {
-        case "prayed": setPrayed(true, for: window)
+        case "prayed": onAnswer(true, window)
+        case "notYet": onAnswer(false, window)
         case UNNotificationDefaultActionIdentifier: onAsk(window)
-        default: break  // "Not yet" and dismissing both just wait for the last call
+        default: break  // dismissing, like "Not yet", just waits for the last call
         }
     }
 

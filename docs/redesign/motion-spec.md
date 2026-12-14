@@ -296,3 +296,73 @@ Exit (M16): text 0–200 ms, Blinky dip 0–300 ms, hills sink 100–500 ms (inO
 - **Interruptible:** n/a
 - **Reduce Motion:** Instant
 - **Rendering cost:** 7 per cycle
+
+## Prayer scenes (M23–M28)
+
+The prayer card is 320 pt wide: a 320 × 180 picture with the words on the bubble below it. It grows and folds exactly like the peek (M06, M08). Reminders stay 30 s (a click closes them) and answers 3.5 s. No new easing, spring or duration tokens. Times below count from when the card appears.
+
+All five scenes share the mosque rising from behind the hill (150 → 1050 ms, outExpo). Everything has arrived by 1.2 s. VoiceOver gets the words at once; the picture is hidden from it. The words never wait for the scene, only for the card (420 → 600 ms, as M06).
+
+**Reduce Motion, all scenes:** one still picture with the 200 ms fade of M06. Nothing loops, and Blinky doesn't blink.
+
+### M23 · Prayer card · Scenery arrives (New)
+
+- **Trigger:** A prayer reminder, an answer to one, or the answer window opening
+- **Sequence:** The mosque rises 150 → 1050 ms. Except at the adhan, Blinky pops up from below from 300 ms. In Ramadan a lantern hangs from the sky and sways ±3°
+- **Duration:** 1.05 s; the lantern swings 1.95 s each way
+- **Easing:** outExpo; `spring.pop`; inOut
+- **Interruptible:** Yes: the card folds away over it (M08)
+- **Reduce Motion:** Still picture
+- **Rendering cost:** Scenery layers are only moved; Blinky's are redrawn once per cue, never per frame
+
+### M24 · Prayer card · Adhan (New)
+
+- **Trigger:** A prayer begins
+- **Sequence:** Blinky walks in 300 → 1200 ms, five steps. The cap settles with one small bounce (1200). The door opens with light (1200 → 2100). Light rings leave the minaret, one every 800 ms. Blinky looks up at the minaret (1350), then at you (2750), and blinks (3400). Jumu'ah: larger mosque, lanterns lit. Maghrib: four lanterns light one by one from 1300, 350 ms apart
+- **Duration:** 3.6 s, then only the rings loop (2.4 s each)
+- **Easing:** inOut; `spring.lid` for the cap; linear for the rings and the blink
+- **Interruptible:** Yes
+- **Reduce Motion:** Blinky beside the mosque, door open, three still rings
+- **Rendering cost:** Three ring layers scale and fade
+
+### M25 · Prayer card · Check-in (New)
+
+- **Trigger:** The check-in, and the answer window
+- **Sequence:** Blinky lifts the mat a little and tilts its head, "shall we?" (1300), then lowers it (2450). Once only: twice would be nagging. The beads sway ±5°, and one bead at a time passes the fingers
+- **Duration:** 3.5 s, then beads and blink (M12) loop. Sway 1.95 s each way; a bead every 2.4 s
+- **Easing:** inOut
+- **Interruptible:** Yes
+- **Reduce Motion:** Mat lifted, head tilted, beads still
+- **Rendering cost:** 13 bead layers and a string move; the beads never redraw
+
+### M26 · Prayer card · Last call (New)
+
+- **Trigger:** The last reminder before a prayer's time ends
+- **Sequence:** The sun or moon sinks along its arc and the windows warm up (300 → 1200 ms). The mat unrolls (750 → 1200). Fajr and Maghrib have no sun in the sky, only its glow at the horizon
+- **Duration:** 1.2 s, then the windows breathe between 78% and 100%, 1.95 s each way, with M25's beads
+- **Easing:** outExpo for the sun; inOut
+- **Interruptible:** Yes
+- **Reduce Motion:** Sun low, windows lit, mat open
+- **Rendering cost:** As M25, plus one opacity
+
+### M27 · Prayer card · "Yes, I prayed" (New)
+
+- **Trigger:** "Yes" in the notification or the answer window, or "I prayed" in the menu. Not during a break, a call or full-screen video, or while away
+- **Sequence:** The eye closes softly and smiles (900 → 1350). The windows glow once (1000 → 1900) and settle (2100 → 3000). The eye opens (2200) and smiles (2450)
+- **Duration:** 3.0 s in a 3.5 s card
+- **Easing:** inOut
+- **Interruptible:** Yes
+- **Reduce Motion:** Eye closed and smiling, windows lit
+- **Rendering cost:** As M25
+
+### M28 · Prayer card · "Not yet" (New)
+
+- **Trigger:** "Not yet" in the notification or the answer window; same limits as M27
+- **Sequence:** Two small nods (800, 1450), the second smaller. The mat rolls up and goes under the arm (2100 → 2700). A small smile (2400)
+- **Duration:** 2.85 s in a 3.5 s card
+- **Easing:** inOut
+- **Interruptible:** Yes
+- **Reduce Motion:** Mat under the arm, small smile
+- **Rendering cost:** As M25
+
+M18 also covers the Settings preview's cap: it drops on with `spring.pop` when prayer reminders are turned on, and fades with Reduce Motion.

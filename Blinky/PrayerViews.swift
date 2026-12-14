@@ -210,6 +210,9 @@ struct PrayerQuestionView: View {
 
     var body: some View {
         VStack(spacing: 16) {
+            PrayerSceneView(scene: PrayerScene(.checkIn, window))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.bottom, 4)
             Text(Messages.Prayers.question(window)).font(.blinky(20, .bold))
             Text(Messages.Prayers.ends(window)).foregroundStyle(.secondary)
             HStack {
@@ -218,8 +221,7 @@ struct PrayerQuestionView: View {
             }
             .controlSize(.large)
         }
-        .padding(28)
-        .frame(width: 340)
+        .padding(20)
         .blinkyLanguage()
     }
 }

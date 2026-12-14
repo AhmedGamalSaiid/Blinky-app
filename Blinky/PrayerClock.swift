@@ -41,6 +41,7 @@ struct PrayerClock {
 
     var windows: [PrayerWindow] = []
     private(set) var record: Record?
+    private var held: (window: PrayerWindow, step: PrayerStep)?
 
     init(record: Record? = nil) { self.record = record }
 
@@ -59,6 +60,15 @@ struct PrayerClock {
         if now >= w.lastCall { return .lastCall }
         if now >= w.checkIn { return now <= w.lastCall - Self.minimumGap ? .checkIn : nil }
         return now < w.start + Self.adhanGrace ? .adhan : nil
+    }
+
+    /// The card waits for a call or film to end, then shows only the latest reminder, if that prayer is still open.
+    mutating func holdCard(_ step: PrayerStep, for window: PrayerWindow) { held = (window, step) }
+    var hasHeldCard: Bool { held != nil }
+    mutating func releaseCard(at now: Date) -> (window: PrayerWindow, step: PrayerStep)? {
+        defer { held = nil }
+        guard let held, current(at: now)?.key == held.window.key, !isPrayed(held.window) else { return nil }
+        return held
     }
 
     mutating func markShown(_ step: PrayerStep, for window: PrayerWindow) {

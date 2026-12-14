@@ -98,6 +98,8 @@ enum Messages {
             w.prayer == .isha ? String(localized: "Isha's preferred time ends at \(time(w.end)).")
                 : String(localized: "\(name(w)) ends at \(time(w.end)).")
         }
+        static func settled(_ w: PrayerWindow) -> String { String(localized: "All set. No more reminders for \(name(w)).") }
+        static func later(_ w: PrayerWindow) -> String { String(localized: "That's okay. \(ends(w))") }
         static func lastCall(_ w: PrayerWindow, at now: Date) -> String {
             let minutes = w.minutesLeft(at: now)
             return w.prayer == .isha ? String(localized: "About \(minutes) minutes left in Isha's preferred time.", locale: .blinky)

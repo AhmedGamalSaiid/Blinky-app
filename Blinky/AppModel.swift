@@ -88,9 +88,13 @@ final class AppModel {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         startTimer()
         observeSystem()
-        prayers.onRemind = { [weak self] in self?.peek.show($0, for: 5) }
+        prayers.onRemind = { [weak self] in self?.peek.show($0, for: 30, style: .prayer($1)) }
+        prayers.onAnswer = { [weak self] in self?.answerPrayer($0, for: $1) }
         prayers.onAsk = { [weak self] in self?.showPrayerQuestion($0) }
-        prayers.onSettled = { [weak self] in self?.windows.close("prayer-" + $0) }
+        prayers.onSettled = { [weak self] in
+            self?.windows.close("prayer-" + $0)
+            if self?.peek.style?.isPrayer == true { self?.peek.hide() }
+        }
         prayers.start()
         if !UserDefaults.standard.bool(forKey: "onboarded") {
             DispatchQueue.main.async { self.showOnboarding() }
@@ -105,11 +109,34 @@ final class AppModel {
             case "warning": self.peek.show(Say.warning, for: 30, style: .warning)
             case "question": self.askStillThere()
             case "snooze": self.peek.show(Say.snooze(2), for: 30, style: .reply(PeekStyle.replyMood(2, serious: Prefs.serious)))
+            case "prayer", "prayerQuestion": self.demoPrayer()
             default: break
             }
         }
         #endif
     }
+
+    #if DEBUG
+    /// `-demo prayer -demoScene checkIn -demoPrayer isha -demoDay 2026-12-13`
+    private func demoPrayer() {
+        let d = UserDefaults.standard
+        let day = (d.string(forKey: "demoDay") ?? "2026-12-13").split(separator: "-").compactMap { Int($0) }
+        let date = Calendar(identifier: .gregorian).date(from: DateComponents(year: day[0], month: day[1], day: day[2], hour: 14, minute: 38))!
+        let window = PrayerWindow(prayer: Prayer(rawValue: d.string(forKey: "demoPrayer") ?? "") ?? .dhuhr,
+                                  day: DateComponents(year: day[0], month: day[1], day: day[2]),
+                                  isFriday: Calendar(identifier: .gregorian).component(.weekday, from: date) == 6, start: date - 7200, end: date)
+        if d.string(forKey: "demo") == "prayerQuestion" { return showPrayerQuestion(window) }
+        let kind = PrayerScene.Kind(rawValue: d.string(forKey: "demoScene") ?? "") ?? .adhan
+        let text = switch kind {
+        case .adhan: Messages.Prayers.hint(.adhan, window, at: date)
+        case .checkIn: Messages.Prayers.question(window)
+        case .lastCall: Messages.Prayers.ends(window)
+        case .prayed: Messages.Prayers.settled(window)
+        case .notYet: Messages.Prayers.later(window)
+        }
+        peek.show(text, for: max(d.double(forKey: "demoSeconds"), 5), style: .prayer(PrayerScene(kind, window)))
+    }
+    #endif
 
     // MARK: Menu text
 
@@ -176,12 +203,20 @@ final class AppModel {
     /// macOS can hide a notification's buttons, so clicking it asks again here.
     private func showPrayerQuestion(_ window: PrayerWindow) {
         let id = "prayer-" + window.key
-        windows.show(id, title: Messages.Prayers.name(window)) { [prayers, windows] in
-            PrayerQuestionView(window: window) { prayed in
-                if prayed { prayers.setPrayed(true, for: window) }
+        windows.show(id, title: Messages.Prayers.name(window)) { [windows] in
+            PrayerQuestionView(window: window) { [weak self] prayed in
                 windows.close(id)
+                self?.answerPrayer(prayed, for: window)
             }
         }
+    }
+
+    /// Records the answer, then a small moment for it, unless something else has the screen.
+    func answerPrayer(_ prayed: Bool, for window: PrayerWindow) {
+        if prayed { prayers.setPrayed(true, for: window) }
+        guard session == nil, !isAway, !FocusGuard.shouldDefer() else { return }
+        peek.show(prayed ? Messages.Prayers.settled(window) : Messages.Prayers.later(window),
+                  style: .prayer(PrayerScene(prayed ? .prayed : .notYet, window)))
     }
 
     func showOnboarding() {
@@ -224,7 +259,7 @@ final class AppModel {
         switch clock.advance(by: dt, idle: Self.idleSeconds(), sinceTyping: Self.secondsSinceTyping(),
                              longBreaks: Prefs.longBreaks) {
         case .warning?:
-            if Prefs.warning && !FocusGuard.shouldDefer() { peek.show(Say.warning, for: 5, style: .warning) }
+            if Prefs.warning && peek.style?.isPrayer != true && !FocusGuard.shouldDefer() { peek.show(Say.warning, for: 5, style: .warning) }
         case .breakDue(let long)?:
             if FocusGuard.shouldDefer() {
                 notifyDeferred()
@@ -233,7 +268,7 @@ final class AppModel {
                 startBreak(long: long)
             }
         case .stillThere?:
-            if !FocusGuard.shouldDefer() { askStillThere() }
+            if peek.style?.isPrayer != true && !FocusGuard.shouldDefer() { askStillThere() }
         case .cameBack?:
             if peek.style == .question { peek.hide() }  // a prayer reminder may have taken its place
         case nil:
