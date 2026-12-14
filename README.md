@@ -19,11 +19,10 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 
 ---
 
-## 🆕 What's new in 1.4
+## 🆕 What's new in 1.5
 
-- 🕌 **Prayer reminders**: optional and off by default, with times calculated on your Mac. [How they work](#prayer-reminders).
-- 🧘 **Stretch breaks every hour**, instead of every two.
-- ⌨️ **Waits while you type** (since 1.3): a due break holds until you stop for 2 seconds (30 seconds at most).
+- 👋 **"Are you still here?"**: after 3 minutes without mouse or keyboard, Blinky waves and asks. No answer for 30 seconds and it pauses, then resumes when you're back.
+- 🕌 **Prayer reminders** (since 1.4): optional and off by default, with times calculated on your Mac. [How they work](#prayer-reminders).
 
 New here? See [how to install Blinky](#-install-on-your-mac).
 
@@ -34,9 +33,10 @@ New here? See [how to install Blinky](#-install-on-your-mac).
 - 🔔 **Warns you 10 seconds before** a break with a little peek under the menu bar.
 - ⌨️ **Waits while you type**: if a break is due mid-sentence, it holds until you stop typing for 2 seconds (30 seconds at most).
 - 🌫️ **Calm break screen** on every display: blurred background, countdown ring and a random joke.
-- 🧘 **Stretch break** of 5 minutes after every hour of screen time.
+- 🧘 **Stretch break** of 5 minutes, at the first break after an hour of screen time (every second break if yours are hourly).
 - 🎬 **Never interrupts** full-screen video, slideshows or calls (Zoom, Teams, FaceTime, Webex, Slack).
-- ⏸️ **Pauses by itself** when your Mac sleeps, the screen locks, or you step away for 5 minutes.
+- ⏸️ **Pauses by itself** when your Mac sleeps, the screen locks, or you step away.
+- 👋 **Asks "Are you still here?"** after 3 minutes without mouse or keyboard. Move the mouse or press a key to say yes; after 30 seconds without an answer Blinky pauses, then resumes by itself when you're back. Away for 5 minutes or more counts as rest, so the countdown starts over.
 - 🕌 **Prayer reminders** (optional, off by default): a notification when each prayer begins, a gentle check-in, and one last reminder before its time ends. Say "I prayed" once and Blinky stays quiet until the next one.
 - 🌍 **English and Arabic**: follows your Mac's language (or set it per app in System Settings › General › Language & Region). Arabic is right-to-left and uses the thmanyah sans typeface.
 - 🔒 **Private**: no account, no tracking, no internet. Everything stays on your Mac.
@@ -54,6 +54,10 @@ New here? See [how to install Blinky](#-install-on-your-mac).
 | Settings | Welcome screen |
 |:---:|:---:|
 | <img src="screenshots/settings.png" width="380"> | <img src="screenshots/onboarding1.png" width="380"> |
+
+| "Are you still here?" |
+|:---:|
+| <img src="screenshots/question.png" width="380"> |
 
 | Prayer reminders (optional) |
 |:---:|
@@ -149,7 +153,7 @@ This works best when the app is in your **Applications** folder.
 
 - ⏱️ Change how often breaks happen and how long they last.
 - 🔊 Chime at the start and end of a break.
-- 🔔 Heads-up 10 seconds before, stretch break every hour, daily streak: each can be turned off.
+- 🔔 Heads-up 10 seconds before, stretch breaks, daily streak: each can be turned off.
 - 🎩 **Serious mode** turns off all the jokes.
 - 🕌 Prayer reminders: calculation method, Asr method, and up to 30 minutes of adjustment per prayer.
 - 🚀 Launch at login.
@@ -165,7 +169,9 @@ Turn on **Prayer reminders** in Settings, then choose **Use my location** or ent
 3. **20 minutes before its time ends**: one last reminder, with the minutes left.
 
 Answer **Yes, I prayed** at any point, or mark it from the menu (you can undo it there), and the rest are skipped.
-If you were away, you only get the one that still fits. During calls and full-screen video it's a silent notification.
+Each one is a notification plus an illustrated card, with Blinky in a cap with prayer beads and a mat. The card stays for
+30 seconds; click it to close it. If you were away, you only get the one that still fits. During calls and full-screen
+video it's a silent notification, and the card waits until you're done.
 
 Times are calculated on your Mac with the method used in your region. Mosques can differ by a few minutes, so
 adjust each prayer to match yours. Above about 48° latitude, Fajr and Isha are estimates for part of the year, and
@@ -206,7 +212,7 @@ Quit Blinky and drag **Blinky.app** from **Applications** to the Trash.
 xcodebuild -project Blinky.xcodeproj -scheme Blinky -derivedDataPath build test
 ```
 
-The tests cover the timer logic (warning, break, typing hold, idle pause, stretch break, snooze), the streak,
+The tests cover the timer logic (warning, break, typing hold, idle question and pause, stretch break, snooze), the streak,
 and that every message stays one short line. They also cover the prayer reminders: which one is due, and the calculated times
 against published timetables for Cairo, Makkah and London.
 
@@ -229,6 +235,8 @@ system font.
 | `Blinky/FocusGuard.swift` | Detects full-screen video, slideshows and calls |
 | `Blinky/PrayerClock.swift` | Which prayer reminder is due (unit tested) |
 | `Blinky/PrayerTimetable.swift` | Prayer times, calculated on the Mac (unit tested) |
+| `Blinky/PrayerScene.swift` | The illustrated prayer cards: skies, mosque and what moves when |
+| `Blinky/PrayerProps.swift` | Blinky's cap, prayer beads and mat |
 | `Blinky/PrayerReminders.swift` | Prayer location and notifications |
 | `Blinky/PrayerViews.swift` | Prayer part of Settings and the answer window |
 | `docs/research/` | The evidence behind the breaks and the prayer timings |
@@ -239,7 +247,7 @@ system font.
 | `Blinky/Localizable.xcstrings` | Arabic translations |
 | `Blinky/Typography.swift` | Arabic font, right-to-left and digits |
 | `BlinkyTests/` | Unit tests |
-| `video/` | Remotion project for the onboarding and promo videos |
+| `video/` | Remotion project for the onboarding, "Are you still here?" and promo videos |
 | `tools/` | App icon renderer and screenshot script |
 
 ### Dependency

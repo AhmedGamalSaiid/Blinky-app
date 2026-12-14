@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage("longBreaks") private var longBreaks = true
     @AppStorage("streaks") private var streaks = true
     @AppStorage("serious") private var serious = false
+    @AppStorage("prayers") private var prayerReminders = false
     @State private var sample = Say.breakTitle(long: false)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
@@ -23,7 +24,7 @@ struct SettingsView: View {
                 Section {
                     Toggle("Chime at the start and end", isOn: $sound)
                     Toggle("Heads-up 10 seconds before", isOn: $warning)
-                    Toggle("Stretch break every hour", isOn: $longBreaks)
+                    Toggle("Stretch breaks", isOn: $longBreaks)
                     Toggle("Daily streak", isOn: $streaks)
                 }
                 PrayerSection(prayers: prayers)
@@ -70,7 +71,8 @@ struct SettingsView: View {
                         .padding(.top, 12)
                 }
                 .overlay(alignment: .bottomTrailing) {
-                    BlinkyView(mood: .lookingAway, size: 96)
+                    BlinkyView(mood: .lookingAway, size: 96, cap: prayerReminders)
+                        .animation(reduceMotion ? .easeInOut(duration: Motion.base) : Motion.pop, value: prayerReminders)
                         .scaleEffect(x: Font.isArabic ? -1 : 1)
                         .offset(y: 6)
                         .padding(.trailing, 14)
@@ -92,7 +94,7 @@ struct SettingsView: View {
 
             Spacer()
             if longBreaks {
-                Label("Plus a 5-minute stretch every hour.", systemImage: "figure.cooldown")
+                Label("Plus a 5-minute stretch every \(Int(BreakClock(interval: max(5, workInterval)).stretchInterval / 60)) minutes.", systemImage: "figure.cooldown")
                     .font(.blinky(10, design: .default))
                     .foregroundStyle(.secondary)
                     .transition(.opacity)
@@ -333,6 +335,7 @@ struct LoopingVideo: NSViewRepresentable {
     func makeNSView(context: Context) -> AVPlayerView {
         let player = AVQueuePlayer()
         player.isMuted = true
+        player.preventsDisplaySleepDuringVideoPlayback = false
         context.coordinator.looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
         let view = AVPlayerView()
         view.player = player

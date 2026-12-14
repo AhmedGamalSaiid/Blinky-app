@@ -26,12 +26,13 @@ struct PrayerWindow: Equatable {
 }
 
 /// Which reminder fits right now, as pure logic: no timers or clocks inside, so tests can drive it.
-/// Windows never overlap, so only the current prayer has to be remembered.
+/// Ended prayers stay remembered: changing a setting can move the current time back into one.
 struct PrayerClock {
     struct Record: Equatable, Codable {
         let key: String
         var step = 0
         var prayed = false
+        var ended = false  // its notifications were already cleaned up
     }
 
     /// After a wake or relaunch, how late "It's time for Dhuhr" still makes sense.
@@ -40,19 +41,20 @@ struct PrayerClock {
     static let minimumGap: TimeInterval = 10 * 60
 
     var windows: [PrayerWindow] = []
-    private(set) var record: Record?
+    private(set) var records: [Record] = []
+    private var held: (window: PrayerWindow, step: PrayerStep)?
 
-    init(record: Record? = nil) { self.record = record }
+    init(records: [Record] = []) { self.records = records }
 
     func current(at now: Date) -> PrayerWindow? { windows.first { $0.start <= now && now < $0.end } }
     func next(at now: Date) -> PrayerWindow? { windows.first { $0.start > now } }
-    func isPrayed(_ window: PrayerWindow) -> Bool { record?.key == window.key && record?.prayed == true }
+    func isPrayed(_ window: PrayerWindow) -> Bool { record(for: window)?.prayed == true }
+    private func record(for window: PrayerWindow) -> Record? { records.first { $0.key == window.key } }
 
     /// The one reminder to show now, or nil. Never a backlog: an older step that was missed stays missed.
     func due(at now: Date) -> (window: PrayerWindow, step: PrayerStep)? {
         guard let w = current(at: now), !isPrayed(w), let step = fitting(w, at: now) else { return nil }
-        let shown = record?.key == w.key ? record!.step : 0
-        return step.rawValue > shown ? (w, step) : nil
+        return step.rawValue > record(for: w)?.step ?? 0 ? (w, step) : nil
     }
 
     private func fitting(_ w: PrayerWindow, at now: Date) -> PrayerStep? {
@@ -61,22 +63,45 @@ struct PrayerClock {
         return now < w.start + Self.adhanGrace ? .adhan : nil
     }
 
+    /// The card waits for a call or film to end, then shows only the latest reminder, if that prayer is still open.
+    mutating func holdCard(_ step: PrayerStep, for window: PrayerWindow) { held = (window, step) }
+    var hasHeldCard: Bool { held != nil }
+    mutating func dropCard() { held = nil }
+    mutating func releaseCard(at now: Date) -> (window: PrayerWindow, step: PrayerStep)? {
+        defer { held = nil }
+        guard let held, current(at: now)?.key == held.window.key, !isPrayed(held.window) else { return nil }
+        return held
+    }
+
     mutating func markShown(_ step: PrayerStep, for window: PrayerWindow) {
-        if record?.key != window.key { record = Record(key: window.key) }
-        record!.step = max(record!.step, step.rawValue)
+        update(window) { $0.step = max($0.step, step.rawValue) }
     }
 
     /// Undoing skips the check-in, since they just told us, but keeps the last call.
     mutating func setPrayed(_ prayed: Bool, for window: PrayerWindow) {
-        if record?.key != window.key { record = Record(key: window.key) }
-        record!.prayed = prayed
-        if !prayed { record!.step = max(record!.step, PrayerStep.checkIn.rawValue) }
+        update(window) {
+            $0.prayed = prayed
+            if !prayed { $0.step = max($0.step, PrayerStep.checkIn.rawValue) }
+        }
     }
 
-    /// Forgets a prayer whose window is over. Returns its key so its notifications can be removed.
-    mutating func expire(at now: Date) -> String? {
-        guard let key = record?.key, current(at: now)?.key != key else { return nil }
-        record = nil
-        return key
+    private mutating func update(_ window: PrayerWindow, _ change: (inout Record) -> Void) {
+        var record = record(for: window) ?? Record(key: window.key)
+        change(&record)
+        records.removeAll { $0.key == window.key }
+        records.append(record)
+    }
+
+    /// Returns the prayers whose windows just ended, so their notifications can be removed.
+    /// Their records are only forgotten once the timetable has moved past them.
+    mutating func expire(at now: Date) -> [String] {
+        let currentKey = current(at: now)?.key
+        let justEnded = records.filter { !$0.ended && $0.key != currentKey }.map(\.key)
+        for i in records.indices { records[i].ended = records[i].key != currentKey }
+        if !windows.isEmpty {
+            let known = Set(windows.map(\.key))
+            records.removeAll { !known.contains($0.key) }
+        }
+        return justEnded
     }
 }

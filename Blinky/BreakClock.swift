@@ -3,18 +3,23 @@ import Foundation
 /// The 20-20-20 cycle as pure logic: fed elapsed time and idle time, it says when to warn and when a break is due.
 /// No timers or clocks inside, so tests can drive it.
 struct BreakClock {
-    enum Event: Equatable { case warning, breakDue(long: Bool), cameBack }
+    enum Event: Equatable { case warning, breakDue(long: Bool), stillThere, cameBack }
 
     var interval: TimeInterval { didSet { remaining = min(remaining, interval) } }
     var warningLead: TimeInterval = 10
     var longBreakEvery: TimeInterval = 60 * 60
-    var idleLimit: TimeInterval = 5 * 60
+    var askAfter: TimeInterval = 3 * 60    // no input for this long: hold the countdown and ask
+    var idleLimit: TimeInterval = 3.5 * 60  // no answer: pause
+    var restLimit: TimeInterval = 5 * 60   // away this long counts as rest
     var typingGrace: TimeInterval = 2
     var maxTypingWait: TimeInterval = 30
 
     private(set) var remaining: TimeInterval
     private(set) var activeSinceLongBreak: TimeInterval = 0
     private(set) var isIdle = false
+    private var hadShortBreak = false  // since the last stretch, so a 60-minute interval alternates
+    private var asked = false
+    private var rested = false
     private var warned = false
     private var typingWait: TimeInterval = 0
 
@@ -26,16 +31,26 @@ struct BreakClock {
     /// How far through the current cycle we are, 0...1. Drives the sleepy menu bar eye.
     var progress: Double { min(1, max(0, 1 - remaining / interval)) }
 
+    /// How often a stretch really comes: at the first break after `longBreakEvery`, and never twice in a row.
+    var stretchInterval: TimeInterval { max(2, (longBreakEvery / interval).rounded(.up)) * interval }
+
     /// `sinceTyping` is seconds since the last key press: a due break holds while you type, up to `maxTypingWait`.
     mutating func advance(by dt: TimeInterval, idle: TimeInterval, sinceTyping: TimeInterval = .infinity,
                           longBreaks: Bool = true) -> Event? {
-        if idle >= idleLimit {
-            isIdle = true
+        if idle >= askAfter {
+            rested = idle >= restLimit
+            if idle >= idleLimit {
+                isIdle = true
+            } else if !asked {
+                asked = true
+                return .stillThere
+            }
             return nil
         }
-        if isIdle {
+        if isIdle || asked {
             isIdle = false
-            restartFresh()
+            asked = false
+            if rested { restartFresh() }  // otherwise carry on where we left off
             return .cameBack
         }
         let wasDue = remaining <= 0
@@ -44,7 +59,7 @@ struct BreakClock {
         if remaining <= 0 {
             if wasDue { typingWait += dt }
             if sinceTyping < typingGrace && typingWait < maxTypingWait { return nil }
-            return .breakDue(long: longBreaks && activeSinceLongBreak >= longBreakEvery)
+            return .breakDue(long: longBreaks && hadShortBreak && activeSinceLongBreak >= longBreakEvery)
         }
         if !warned && remaining <= warningLead {
             warned = true
@@ -57,6 +72,7 @@ struct BreakClock {
     mutating func restartFresh() {
         startCycle()
         activeSinceLongBreak = 0
+        hadShortBreak = false
     }
 
     mutating func startCycle(length: TimeInterval? = nil) {
@@ -67,6 +83,7 @@ struct BreakClock {
 
     mutating func finishBreak(long: Bool) {
         startCycle()
+        hadShortBreak = !long
         if long { activeSinceLongBreak = 0 }
     }
 }

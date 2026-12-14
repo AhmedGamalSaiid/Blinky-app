@@ -33,6 +33,7 @@ struct PrayerSection: View {
         .task(id: on) { await checkNotifications(ask: true) }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await checkNotifications(ask: false) }
+            if on && prayers.placeStatus == .denied { prayers.locate() }  // they may have just allowed it
         }
         if on && prayers.settings != nil { times }
     }
@@ -40,8 +41,11 @@ struct PrayerSection: View {
     private func checkNotifications(ask: Bool) async {
         guard on else { return }
         let center = UNUserNotificationCenter.current()
-        if ask { _ = try? await center.requestAuthorization(options: [.alert, .sound]) }
-        notificationsOff = await center.notificationSettings().authorizationStatus == .denied
+        // Before asking too: the request waits for an answer, and its banner is easy to miss.
+        notificationsOff = await center.notificationSettings().authorizationStatus != .authorized
+        guard ask else { return }
+        _ = try? await center.requestAuthorization(options: [.alert, .sound])
+        notificationsOff = await center.notificationSettings().authorizationStatus != .authorized
     }
 
     // MARK: Location
@@ -120,6 +124,12 @@ struct PrayerSection: View {
             if windows.isEmpty {
                 Text("Prayer times can't be calculated reliably for this place and date.")
                     .foregroundStyle(.secondary)
+                // The adjustments themselves can be the cause, and their steppers are hidden with the times.
+                if prayers.settings?.adjustments.values.contains(where: { $0 != 0 }) == true {
+                    Button("Reset adjustments") {
+                        for prayer in Prayer.allCases { UserDefaults.standard.removeObject(forKey: "prayerAdjust-\(prayer.rawValue)") }
+                    }
+                }
             }
             ForEach(windows, id: \.key) { PrayerRow(window: $0) }
         } header: {
@@ -162,7 +172,7 @@ private struct PrayerRow: View {
     }
 }
 
-private struct PlaceFields: View {
+struct PlaceFields: View {
     // Text, not numbers: a number field only updates on Return, which would leave Save disabled while typing.
     @State private var latitude: String
     @State private var longitude: String
@@ -186,9 +196,13 @@ private struct PlaceFields: View {
         }
     }
 
-    private static func place(_ latitude: String, _ longitude: String) -> (Double, Double)? {
-        // Plain "30.5", or the way the Mac's region writes it, such as "30,5" or "٣٠٫٥".
-        func number(_ s: String) -> Double? { Double(s) ?? (try? Double(s, format: .number)) }
+    static func place(_ latitude: String, _ longitude: String) -> (Double, Double)? {
+        // "30.5", "30,5" or "٣٠٫٥". Not a number format: those ignore what they can't read, such as the S in "33.9S".
+        func number(_ s: String) -> Double? {
+            Double(s.trimmingCharacters(in: .whitespaces).map { c in
+                c == "," || c == "٫" ? "." : c == "−" ? "-" : c.wholeNumberValue.map(String.init) ?? String(c)
+            }.joined())
+        }
         guard let x = number(latitude), let y = number(longitude), abs(x) <= 90, abs(y) <= 180 else { return nil }
         return (x, y)
     }
@@ -210,6 +224,9 @@ struct PrayerQuestionView: View {
 
     var body: some View {
         VStack(spacing: 16) {
+            PrayerSceneView(scene: PrayerScene(.checkIn, window))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.bottom, 4)
             Text(Messages.Prayers.question(window)).font(.blinky(20, .bold))
             Text(Messages.Prayers.ends(window)).foregroundStyle(.secondary)
             HStack {
@@ -218,8 +235,7 @@ struct PrayerQuestionView: View {
             }
             .controlSize(.large)
         }
-        .padding(28)
-        .frame(width: 340)
+        .padding(20)
         .blinkyLanguage()
     }
 }

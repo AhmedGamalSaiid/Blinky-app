@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Testing
 @testable import Blinky
 
@@ -29,6 +29,45 @@ struct BreakClockTests {
         #expect(clock.advance(by: 1, idle: 0) == .cameBack)
         #expect(clock.remaining == 100)
         #expect(clock.activeSinceLongBreak == 0)
+    }
+
+    @Test func hourlyBreaksAlternateWithStretches() {
+        var clock = BreakClock(interval: 3600)
+        for long in [false, true, false, true] {
+            #expect(runToBreak(&clock) == .breakDue(long: long))
+            clock.finishBreak(long: long)
+        }
+    }
+
+    @Test func stretchIntervalMatchesWhatTheClockDoes() {
+        for (minutes, expected) in [(15.0, 60.0), (20, 60), (25, 75), (30, 60), (45, 90), (60, 120)] {
+            var clock = BreakClock(interval: minutes * 60)
+            var breaks = 1.0
+            while runToBreak(&clock) == .breakDue(long: false) {
+                clock.finishBreak(long: false)
+                breaks += 1
+            }
+            #expect(breaks * minutes == expected && clock.stretchInterval == expected * 60, "\(minutes)")
+        }
+    }
+
+    @Test func asksAfterThreeIdleMinutesThenPauses() {
+        var clock = BreakClock(interval: 600)
+        _ = clock.advance(by: 100, idle: 179)
+        #expect(clock.advance(by: 1, idle: 180) == .stillThere)
+        #expect(clock.advance(by: 1, idle: 181) == nil)  // asks only once
+        #expect(clock.advance(by: 1, idle: 0) == .cameBack)  // answered in time
+        #expect(clock.remaining == 500)  // the countdown held while asking
+
+        #expect(clock.advance(by: 1, idle: 180) == .stillThere)
+        #expect(!clock.isIdle)
+        #expect(clock.advance(by: 1, idle: 210) == nil)  // no answer
+        #expect(clock.isIdle)
+        #expect(clock.advance(by: 1, idle: 0) == .cameBack)
+        #expect(!clock.isIdle)
+        #expect(clock.remaining == 500)  // carries on where it left off
+        #expect(clock.advance(by: 1, idle: 0) == nil)
+        #expect(clock.remaining == 499)
     }
 
     @Test func stretchBreakAfterAnHourOfScreenTime() {
@@ -152,6 +191,17 @@ struct HorizonSceneTests {
 }
 
 @MainActor struct PeekTests {
+    @Test func oneClickClosesTheBubble() throws {
+        let panel = PeekPanel(contentRect: NSRect(x: 0, y: 0, width: 10, height: 10), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+        var clicks = 0
+        panel.onClick = { clicks += 1 }
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            panel.sendEvent(try #require(NSEvent.mouseEvent(with: type, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: panel.windowNumber,
+                                                            context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+        }
+        #expect(clicks == 1)
+    }
+
     @Test func replyMoodFollowsSnoozeCount() {
         #expect(PeekStyle.replyMood(1, serious: false) == .idle)
         #expect(PeekStyle.replyMood(2, serious: false) == .sleepy(0.62))

@@ -69,6 +69,8 @@ enum Messages {
 
     static let warning = String(localized: "Break in 10s… finish that sentence.")
     static let deferred = String(localized: "Blinky didn't want to interrupt. Look away for a moment when you can.")
+    static let stillThere = String(localized: "Are you still here?")
+    static let stillThereHint = String(localized: "Move the mouse or press any key. Otherwise I'll pause.")
     static let breakHint = String(localized: "Look at something 20 feet (6 m) away.")
     static let stretchHint = String(localized: "Stand up, stretch, and walk around for a bit.")
 
@@ -94,6 +96,8 @@ enum Messages {
         static func ends(_ w: PrayerWindow) -> String {
             String(localized: "\(name(w)) ends at \(time(w.end)).")
         }
+        static func settled(_ w: PrayerWindow) -> String { String(localized: "All set. No more reminders for \(name(w)).") }
+        static func later(_ w: PrayerWindow) -> String { String(localized: "That's okay. \(ends(w))") }
         static func lastCall(_ w: PrayerWindow, at now: Date) -> String {
             let minutes = w.minutesLeft(at: now)
             return String(localized: "About \(minutes) minutes left for \(name(w)). After that, its time is over.", locale: .blinky)

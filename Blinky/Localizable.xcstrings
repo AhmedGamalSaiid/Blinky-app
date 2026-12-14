@@ -409,6 +409,16 @@
         }
       }
     },
+    "Are you still here?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل ما زلت هنا؟"
+          }
+        }
+      }
+    },
     "Asr": {
       "localizations": {
         "ar": {
@@ -1149,6 +1159,16 @@
         }
       }
     },
+    "Move the mouse or press any key. Otherwise I'll pause.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرّك الفأرة أو اضغط أي مفتاح، وإلا سأتوقف مؤقتًا."
+          }
+        }
+      }
+    },
     "Muslim World League": {
       "localizations": {
         "ar": {
@@ -1325,16 +1345,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "مفاجأة: أجمل منظر ليس على شاشتك."
-          }
-        }
-      }
-    },
-    "Plus a 5-minute stretch every hour.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "وأيضًا 5 دقائق للتمدد كل ساعة."
           }
         }
       }
@@ -1689,16 +1699,6 @@
         }
       }
     },
-    "Stretch break every hour": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استراحة تمدد كل ساعة"
-          }
-        }
-      }
-    },
     "Stretch break! Reach for the snacks on the top shelf.": {
       "localizations": {
         "ar": {
@@ -1985,6 +1985,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "وسّع زاوية الرؤية. حرفيًا."
+          }
+        }
+      }
+    },
+    "Reset adjustments": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة ضبط التعديلات"
+          }
+        }
+      }
+    },
+    "Stretch breaks": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استراحات التمدد"
+          }
+        }
+      }
+    },
+    "Plus a 5-minute stretch every %lld minutes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وأيضًا 5 دقائق للتمدد كل %lld دقيقة."
+          }
+        }
+      }
+    },
+    "All set. No more reminders for %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمّ. لا مزيد من التذكيرات بصلاة %@."
+          }
+        }
+      }
+    },
+    "That's okay. %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا بأس. %@"
           }
         }
       }

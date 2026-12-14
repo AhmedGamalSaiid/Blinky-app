@@ -87,7 +87,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             let name = Messages.Prayers.name(current)
             let prayed = prayers.clock.isPrayed(current)
             menu.addItem(action(prayed ? String(localized: "Undo: \(name) prayed") : String(localized: "I prayed \(name)")) {
-                $0.prayers.setPrayed(!prayed, for: current)
+                prayed ? $0.prayers.setPrayed(false, for: current) : $0.answerPrayer(true, for: current)
             })
         }
     }
