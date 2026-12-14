@@ -473,6 +473,16 @@
         }
       }
     },
+    "Are you still here?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل ما زلت هنا؟"
+          }
+        }
+      }
+    },
     "Asr": {
       "localizations": {
         "ar": {
@@ -1219,6 +1229,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "لجنة رؤية الهلال (Moonsighting)"
+          }
+        }
+      }
+    },
+    "Move the mouse or press any key. Otherwise I'll pause.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرّك الفأرة أو اضغط أي مفتاح، وإلا سأتوقف مؤقتًا."
           }
         }
       }

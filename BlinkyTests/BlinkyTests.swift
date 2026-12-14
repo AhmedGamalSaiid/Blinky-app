@@ -51,6 +51,25 @@ struct BreakClockTests {
         }
     }
 
+    @Test func asksAfterThreeIdleMinutesThenPauses() {
+        var clock = BreakClock(interval: 600)
+        _ = clock.advance(by: 100, idle: 179)
+        #expect(clock.advance(by: 1, idle: 180) == .stillThere)
+        #expect(clock.advance(by: 1, idle: 181) == nil)  // asks only once
+        #expect(clock.advance(by: 1, idle: 0) == .cameBack)  // answered in time
+        #expect(clock.remaining == 500)  // the countdown held while asking
+
+        #expect(clock.advance(by: 1, idle: 180) == .stillThere)
+        #expect(!clock.isIdle)
+        #expect(clock.advance(by: 1, idle: 210) == nil)  // no answer
+        #expect(clock.isIdle)
+        #expect(clock.advance(by: 1, idle: 0) == .cameBack)
+        #expect(!clock.isIdle)
+        #expect(clock.remaining == 500)  // carries on where it left off
+        #expect(clock.advance(by: 1, idle: 0) == nil)
+        #expect(clock.remaining == 499)
+    }
+
     @Test func stretchBreakAfterAnHourOfScreenTime() {
         var clock = BreakClock(interval: 1200)
         for _ in 0..<2 {

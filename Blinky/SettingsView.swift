@@ -333,6 +333,7 @@ struct LoopingVideo: NSViewRepresentable {
     func makeNSView(context: Context) -> AVPlayerView {
         let player = AVQueuePlayer()
         player.isMuted = true
+        player.preventsDisplaySleepDuringVideoPlayback = false
         context.coordinator.looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
         let view = AVPlayerView()
         view.player = player

@@ -19,11 +19,10 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 
 ---
 
-## 🆕 What's new in 1.4
+## 🆕 What's new in 1.5
 
-- 🕌 **Prayer reminders**: optional and off by default, with times calculated on your Mac. [How they work](#prayer-reminders).
-- 🧘 **Stretch breaks after an hour** of screen time, instead of two.
-- ⌨️ **Waits while you type** (since 1.3): a due break holds until you stop for 2 seconds (30 seconds at most).
+- 👋 **"Are you still here?"**: after 3 minutes without mouse or keyboard, Blinky waves and asks. No answer for 30 seconds and it pauses, then resumes when you're back.
+- 🕌 **Prayer reminders** (since 1.4): optional and off by default, with times calculated on your Mac. [How they work](#prayer-reminders).
 
 New here? See [how to install Blinky](#-install-on-your-mac).
 
@@ -36,7 +35,8 @@ New here? See [how to install Blinky](#-install-on-your-mac).
 - 🌫️ **Calm break screen** on every display: blurred background, countdown ring and a random joke.
 - 🧘 **Stretch break** of 5 minutes, at the first break after an hour of screen time (every second break if yours are hourly).
 - 🎬 **Never interrupts** full-screen video, slideshows or calls (Zoom, Teams, FaceTime, Webex, Slack).
-- ⏸️ **Pauses by itself** when your Mac sleeps, the screen locks, or you step away for 5 minutes.
+- ⏸️ **Pauses by itself** when your Mac sleeps, the screen locks, or you step away.
+- 👋 **Asks "Are you still here?"** after 3 minutes without mouse or keyboard. Move the mouse or press a key to say yes; after 30 seconds without an answer Blinky pauses, then resumes by itself when you're back. Away for 5 minutes or more counts as rest, so the countdown starts over.
 - 🕌 **Prayer reminders** (optional, off by default): a notification when each prayer begins, a gentle check-in, and one last reminder before its time ends. Say "I prayed" once and Blinky stays quiet until the next one.
 - 🌍 **English and Arabic**: follows your Mac's language (or set it per app in System Settings › General › Language & Region). Arabic is right-to-left and uses the thmanyah sans typeface.
 - 🔒 **Private**: no account, no tracking, no internet. Everything stays on your Mac.
@@ -54,6 +54,10 @@ New here? See [how to install Blinky](#-install-on-your-mac).
 | Settings | Welcome screen |
 |:---:|:---:|
 | <img src="screenshots/settings.png" width="380"> | <img src="screenshots/onboarding1.png" width="380"> |
+
+| "Are you still here?" |
+|:---:|
+| <img src="screenshots/question.png" width="380"> |
 
 | Prayer reminders (optional) |
 |:---:|
@@ -206,7 +210,7 @@ Quit Blinky and drag **Blinky.app** from **Applications** to the Trash.
 xcodebuild -project Blinky.xcodeproj -scheme Blinky -derivedDataPath build test
 ```
 
-The tests cover the timer logic (warning, break, typing hold, idle pause, stretch break, snooze), the streak,
+The tests cover the timer logic (warning, break, typing hold, idle question and pause, stretch break, snooze), the streak,
 and that every message stays one short line. They also cover the prayer reminders: which one is due, and the calculated times
 against published timetables for Cairo, Makkah and London.
 
@@ -239,7 +243,7 @@ system font.
 | `Blinky/Localizable.xcstrings` | Arabic translations |
 | `Blinky/Typography.swift` | Arabic font, right-to-left and digits |
 | `BlinkyTests/` | Unit tests |
-| `video/` | Remotion project for the onboarding and promo videos |
+| `video/` | Remotion project for the onboarding, "Are you still here?" and promo videos |
 | `tools/` | App icon renderer and screenshot script |
 
 ### Dependency

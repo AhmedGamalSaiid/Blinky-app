@@ -3,12 +3,14 @@ import Foundation
 /// The 20-20-20 cycle as pure logic: fed elapsed time and idle time, it says when to warn and when a break is due.
 /// No timers or clocks inside, so tests can drive it.
 struct BreakClock {
-    enum Event: Equatable { case warning, breakDue(long: Bool), cameBack }
+    enum Event: Equatable { case warning, breakDue(long: Bool), stillThere, cameBack }
 
     var interval: TimeInterval { didSet { remaining = min(remaining, interval) } }
     var warningLead: TimeInterval = 10
     var longBreakEvery: TimeInterval = 60 * 60
-    var idleLimit: TimeInterval = 5 * 60
+    var askAfter: TimeInterval = 3 * 60    // no input for this long: hold the countdown and ask
+    var idleLimit: TimeInterval = 3.5 * 60  // no answer: pause
+    var restLimit: TimeInterval = 5 * 60   // away this long counts as rest
     var typingGrace: TimeInterval = 2
     var maxTypingWait: TimeInterval = 30
 
@@ -16,6 +18,8 @@ struct BreakClock {
     private(set) var activeSinceLongBreak: TimeInterval = 0
     private(set) var isIdle = false
     private var hadShortBreak = false  // since the last stretch, so a 60-minute interval alternates
+    private var asked = false
+    private var rested = false
     private var warned = false
     private var typingWait: TimeInterval = 0
 
@@ -33,13 +37,20 @@ struct BreakClock {
     /// `sinceTyping` is seconds since the last key press: a due break holds while you type, up to `maxTypingWait`.
     mutating func advance(by dt: TimeInterval, idle: TimeInterval, sinceTyping: TimeInterval = .infinity,
                           longBreaks: Bool = true) -> Event? {
-        if idle >= idleLimit {
-            isIdle = true
+        if idle >= askAfter {
+            rested = idle >= restLimit
+            if idle >= idleLimit {
+                isIdle = true
+            } else if !asked {
+                asked = true
+                return .stillThere
+            }
             return nil
         }
-        if isIdle {
+        if isIdle || asked {
             isIdle = false
-            restartFresh()
+            asked = false
+            if rested { restartFresh() }  // otherwise carry on where we left off
             return .cameBack
         }
         let wasDue = remaining <= 0
