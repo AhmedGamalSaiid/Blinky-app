@@ -213,7 +213,7 @@ final class AppModel {
 
     /// Records the answer, then a small moment for it, unless something else has the screen.
     func answerPrayer(_ prayed: Bool, for window: PrayerWindow) {
-        if prayed { prayers.setPrayed(true, for: window) }
+        if prayed { prayers.setPrayed(true, for: window) } else { prayers.notYet() }
         guard session == nil, !isAway, !FocusGuard.shouldDefer() else { return }
         peek.show(prayed ? Messages.Prayers.settled(window) : Messages.Prayers.later(window),
                   style: .prayer(PrayerScene(prayed ? .prayed : .notYet, window)))

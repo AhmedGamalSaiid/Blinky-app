@@ -33,7 +33,7 @@ New here? See [how to install Blinky](#-install-on-your-mac).
 - 🔔 **Warns you 10 seconds before** a break with a little peek under the menu bar.
 - ⌨️ **Waits while you type**: if a break is due mid-sentence, it holds until you stop typing for 2 seconds (30 seconds at most).
 - 🌫️ **Calm break screen** on every display: blurred background, countdown ring and a random joke.
-- 🧘 **Stretch break** of 5 minutes after every hour of screen time.
+- 🧘 **Stretch break** of 5 minutes, at the first break after an hour of screen time (every second break if yours are hourly).
 - 🎬 **Never interrupts** full-screen video, slideshows or calls (Zoom, Teams, FaceTime, Webex, Slack).
 - ⏸️ **Pauses by itself** when your Mac sleeps, the screen locks, or you step away.
 - 👋 **Asks "Are you still here?"** after 3 minutes without mouse or keyboard. Move the mouse or press a key to say yes; after 30 seconds without an answer Blinky pauses, then resumes by itself when you're back. Away for 5 minutes or more counts as rest, so the countdown starts over.
@@ -153,7 +153,7 @@ This works best when the app is in your **Applications** folder.
 
 - ⏱️ Change how often breaks happen and how long they last.
 - 🔊 Chime at the start and end of a break.
-- 🔔 Heads-up 10 seconds before, stretch break every hour, daily streak: each can be turned off.
+- 🔔 Heads-up 10 seconds before, stretch breaks, daily streak: each can be turned off.
 - 🎩 **Serious mode** turns off all the jokes.
 - 🕌 Prayer reminders: calculation method, Asr method, and up to 30 minutes of adjustment per prayer.
 - 🚀 Launch at login.

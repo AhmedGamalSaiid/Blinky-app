@@ -46,8 +46,8 @@ final class PrayerReminders: NSObject {
     @ObservationIgnored private var location: CLLocationManager?
 
     override init() {
-        if let data = UserDefaults.standard.data(forKey: "prayerRecord") {
-            clock = PrayerClock(record: try? JSONDecoder().decode(PrayerClock.Record.self, from: data))
+        if let data = UserDefaults.standard.data(forKey: "prayerRecords") {
+            clock = PrayerClock(records: (try? JSONDecoder().decode([PrayerClock.Record].self, from: data)) ?? [])
         }
         super.init()
     }
@@ -70,8 +70,9 @@ final class PrayerReminders: NSObject {
         isOn = false
         location = nil
         placeStatus = .idle
-        if let key = clock.record?.key { settle(key) }  // the record stays, so turning it back on never repeats a reminder
+        for record in clock.records where !record.ended { settle(record.key) }  // the records stay, so turning it back on never repeats a reminder
         clock.windows = []
+        clock.dropCard()
         calculatedFor = nil
     }
 
@@ -86,8 +87,11 @@ final class PrayerReminders: NSObject {
         if !isOn { start() }
         let now = Date()
         refresh(at: now)
-        if let ended = clock.expire(at: now) {
-            settle(ended)
+        var updated = clock
+        let ended = updated.expire(at: now)
+        if updated.records != clock.records { clock = updated }  // any write redraws Settings, so not every second
+        if !ended.isEmpty {
+            ended.forEach(settle)
             save()
         }
         let due = clock.due(at: now)
@@ -122,10 +126,13 @@ final class PrayerReminders: NSObject {
     }
 
     private func save() {
-        UserDefaults.standard.set(clock.record.flatMap { try? JSONEncoder().encode($0) }, forKey: "prayerRecord")
+        UserDefaults.standard.set(try? JSONEncoder().encode(clock.records), forKey: "prayerRecords")
     }
 
     // MARK: Answers
+
+    /// Already answered, so the card waiting for a call to end has nothing left to ask.
+    func notYet() { clock.dropCard() }
 
     func setPrayed(_ prayed: Bool, for window: PrayerWindow) {
         clock.setPrayed(prayed, for: window)

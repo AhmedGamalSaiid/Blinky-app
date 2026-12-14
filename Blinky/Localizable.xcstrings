@@ -1423,16 +1423,6 @@
         }
       }
     },
-    "Plus a 5-minute stretch every hour.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "وأيضًا 5 دقائق للتمدد كل ساعة."
-          }
-        }
-      }
-    },
     "Prayer reminders": {
       "localizations": {
         "ar": {
@@ -1783,16 +1773,6 @@
         }
       }
     },
-    "Stretch break every hour": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استراحة تمدد كل ساعة"
-          }
-        }
-      }
-    },
     "Stretch break! Reach for the snacks on the top shelf.": {
       "localizations": {
         "ar": {
@@ -2079,6 +2059,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "وسّع زاوية الرؤية. حرفيًا."
+          }
+        }
+      }
+    },
+    "Reset adjustments": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة ضبط التعديلات"
+          }
+        }
+      }
+    },
+    "Stretch breaks": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استراحات التمدد"
+          }
+        }
+      }
+    },
+    "Plus a 5-minute stretch every %lld minutes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وأيضًا 5 دقائق للتمدد كل %lld دقيقة."
           }
         }
       }
