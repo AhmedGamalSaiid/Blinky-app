@@ -19,11 +19,10 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 
 ---
 
-## 🆕 What's new in 1.4
+## 🆕 What's new in 1.5
 
-- 🕌 **Prayer reminders**: optional and off by default, with times calculated on your Mac. [How they work](#prayer-reminders).
-- 🧘 **Stretch breaks every hour**, instead of every two.
-- ⌨️ **Waits while you type** (since 1.3): a due break holds until you stop for 2 seconds (30 seconds at most).
+- 👋 **"Are you still here?"**: after 3 minutes without mouse or keyboard, Blinky waves and asks. No answer for 30 seconds and it pauses, then resumes when you're back.
+- 🕌 **Prayer reminders** (since 1.4): optional and off by default, with times calculated on your Mac. [How they work](#prayer-reminders).
 
 New here? See [how to install Blinky](#-install-on-your-mac).
 
@@ -55,6 +54,10 @@ New here? See [how to install Blinky](#-install-on-your-mac).
 | Settings | Welcome screen |
 |:---:|:---:|
 | <img src="screenshots/settings.png" width="380"> | <img src="screenshots/onboarding1.png" width="380"> |
+
+| "Are you still here?" |
+|:---:|
+| <img src="screenshots/question.png" width="380"> |
 
 | Prayer reminders (optional) |
 |:---:|
