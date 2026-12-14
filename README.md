@@ -19,10 +19,11 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 
 ---
 
-## 🆕 What's new in 1.5
+## 🆕 What's new in 1.6
 
-- 👋 **"Are you still here?"**: after 3 minutes without mouse or keyboard, Blinky waves and asks. No answer for 30 seconds and it pauses, then resumes when you're back.
-- 🕌 **Prayer reminders** (since 1.4): optional and off by default, with times calculated on your Mac. [How they work](#prayer-reminders).
+- 🕌 **Prayer cards**: Blinky puts on a prayer cap and brings beads and a mat. The card stays for 30 seconds, and waits until your call or film is over.
+- 🌙 **Prayer end times**: Isha's last reminder now comes before dawn, when its time really ends, instead of before the middle of the night.
+- 👋 **"Are you still here?"** (since 1.5): after 3 minutes without mouse or keyboard, Blinky asks, then pauses until you're back.
 
 New here? See [how to install Blinky](#-install-on-your-mac).
 
@@ -59,9 +60,9 @@ New here? See [how to install Blinky](#-install-on-your-mac).
 |:---:|
 | <img src="screenshots/question.png" width="380"> |
 
-| Prayer reminders (optional) |
-|:---:|
-| <img src="screenshots/prayers.png" width="380"> |
+| Prayer reminders (optional) | Prayer card |
+|:---:|:---:|
+| <img src="screenshots/prayers.png" width="380"> | <img src="screenshots/prayer-card.png" width="320"> |
 
 The menu bar icon slowly falls asleep as the break gets closer:
 
