@@ -283,6 +283,7 @@ private struct GlassButtonStyle: ButtonStyle {
 
 enum PeekStyle: Equatable {
     case warning
+    case question
     case reply(BlinkyView.Mood)
 
     /// Blinky gets drowsier the more you snooze.
@@ -298,6 +299,7 @@ final class PeekState {
 }
 
 final class PeekController {
+    private(set) var style: PeekStyle?
     private var panel: NSPanel?
     private var state: PeekState?
     private var hideWork: DispatchWorkItem?
@@ -328,9 +330,10 @@ final class PeekController {
         panel.setFrameOrigin(NSPoint(x: bubbleX - margin, y: area.maxY - 6 - size.height + PeekView.topMargin))
         panel.orderFrontRegardless()
         self.panel = panel
+        self.style = style
         self.state = state
 
-        let speak = DispatchWorkItem { announce(text) }  // as the words land
+        let speak = DispatchWorkItem { announce(style == .question ? text + " " + Messages.stillThereHint : text) }  // as the words land
         announceWork = speak
         let delay = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : 0.42
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: speak)
@@ -345,6 +348,7 @@ final class PeekController {
         announceWork?.cancel()
         guard let panel else { return }
         self.panel = nil
+        style = nil
         guard animated else { return panel.orderOut(nil) }
         state?.visible = false
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { panel.orderOut(nil) }
@@ -397,26 +401,39 @@ struct PeekView: View {
     private var bubble: some View {
         let visible = state.visible
         return VStack(spacing: 0) {
+            if style == .question, let url = Bundle.main.url(forResource: "still-there", withExtension: "mp4") {
+                LoopingVideo(url: url)
+                    .frame(width: 352, height: 198)
+                    .accessibilityHidden(true)
+            }
             HStack(spacing: 10) {
-                BlinkyView(mood: mood, size: 48)
-                    .scaleEffect(x: Font.isArabic ? -1 : 1)
-                    .offset(y: visible || reduceMotion ? 0 : 34)
-                    .animation(reduceMotion ? nil : Motion.pop.delay(0.3), value: visible)
-                    .frame(width: 48, height: 44)
-                    .clipped()
+                if style != .question {
+                    BlinkyView(mood: mood, size: 48)
+                        .scaleEffect(x: Font.isArabic ? -1 : 1)
+                        .offset(y: visible || reduceMotion ? 0 : 34)
+                        .animation(reduceMotion ? nil : Motion.pop.delay(0.3), value: visible)
+                        .frame(width: 48, height: 44)
+                        .clipped()
+                }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(text)
                         .font(.blinky(14, .semibold))
                         .foregroundStyle(Color.ink)
                     if style == .warning { dots }
+                    if style == .question {
+                        Text(Messages.stillThereHint)
+                            .font(.blinky(12))
+                            .foregroundStyle(Color.inkSoft)
+                    }
                 }
                 .offset(y: visible || reduceMotion ? 0 : 4)
                 .opacity(visible || reduceMotion ? 1 : 0)
                 .animation(reduceMotion ? nil : visible ? Motion.outExpo(0.18).delay(0.42) : Motion.outExpo(0.15), value: visible)
             }
-            .padding(.leading, 8)
+            .padding(.leading, style == .question ? 16 : 8)
             .padding(.trailing, 16)
-            .padding(.vertical, 8)
+            .padding(.vertical, style == .question ? 12 : 8)
+            .frame(width: style == .question ? 352 : nil, alignment: .leading)  // as wide as the video
             if style == .warning { strip }
         }
         .fixedSize()

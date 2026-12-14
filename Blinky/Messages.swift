@@ -69,6 +69,8 @@ enum Messages {
 
     static let warning = String(localized: "Break in 10s… finish that sentence.")
     static let deferred = String(localized: "Blinky didn't want to interrupt. Look away for a moment when you can.")
+    static let stillThere = String(localized: "Are you still here?")
+    static let stillThereHint = String(localized: "Move the mouse or press any key. Otherwise I'll pause.")
     static let breakHint = String(localized: "Look at something 20 feet (6 m) away.")
     static let stretchHint = String(localized: "Stand up, stretch, and walk around for a bit.")
 
