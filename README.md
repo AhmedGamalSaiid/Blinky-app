@@ -169,7 +169,9 @@ Turn on **Prayer reminders** in Settings, then choose **Use my location** or ent
 3. **20 minutes before its time ends**: one last reminder, with the minutes left.
 
 Answer **Yes, I prayed** at any point, or mark it from the menu (you can undo it there), and the rest are skipped.
-If you were away, you only get the one that still fits. During calls and full-screen video it's a silent notification.
+Each one is a notification plus an illustrated card, with Blinky in a cap with prayer beads and a mat. The card stays for
+30 seconds; click it to close it. If you were away, you only get the one that still fits. During calls and full-screen
+video it's a silent notification, and the card waits until you're done.
 
 Times are calculated on your Mac with the method used in your region. Mosques can differ by a few minutes, so
 adjust each prayer to match yours. Above about 48° latitude, Fajr and Isha are estimates for part of the year, and
@@ -233,6 +235,8 @@ system font.
 | `Blinky/FocusGuard.swift` | Detects full-screen video, slideshows and calls |
 | `Blinky/PrayerClock.swift` | Which prayer reminder is due (unit tested) |
 | `Blinky/PrayerTimetable.swift` | Prayer times, calculated on the Mac (unit tested) |
+| `Blinky/PrayerScene.swift` | The illustrated prayer cards: skies, mosque and what moves when |
+| `Blinky/PrayerProps.swift` | Blinky's cap, prayer beads and mat |
 | `Blinky/PrayerReminders.swift` | Prayer location and notifications |
 | `Blinky/PrayerViews.swift` | Prayer part of Settings and the answer window |
 | `docs/research/` | The evidence behind the breaks and the prayer timings |

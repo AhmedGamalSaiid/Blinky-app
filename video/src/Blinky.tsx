@@ -7,6 +7,10 @@ export type Pose = {
   lowerLid: number;
   look: [number, number]; // pupil offset, fraction of size
   arms: number; // 0 resting, 1 straight up
+  armsBySide?: [number, number]; // viewer's left and right arm, when they differ
+  shut?: number; // opacity of the closed eye with lashes, over a fully closed lid (the app's .asleep)
+  reach?: number; // extra arm length, to hold something above the head
+  walk?: number; // step phase in radians while walking
   stretch: number; // body squash, + is taller
   lean: number; // degrees
   hop: number; // lift, fraction of size
@@ -24,12 +28,22 @@ export const blinkAt = (t: number) => {
   return p < 0.2 ? Math.sin((p / 0.2) * Math.PI) : 0;
 };
 
-export const Blinky: React.FC<{ pose?: Partial<Pose>; size: number; iris?: string; blink?: number; style?: React.CSSProperties }> = ({
+export const Blinky: React.FC<{
+  pose?: Partial<Pose>;
+  size: number;
+  iris?: string;
+  blink?: number;
+  style?: React.CSSProperties;
+  cap?: React.ReactNode; // drawn over the ball, origin at its centre, where its radius is 33
+  held?: [React.ReactNode, React.ReactNode]; // viewer's left and right hand, origin at the hand
+}> = ({
   pose,
   size,
   iris = ACCENT,
   blink = 0,
   style,
+  cap,
+  held,
 }) => {
   const id = useId().replace(/:/g, "");
   const p = { ...basePose, ...pose };
@@ -49,16 +63,19 @@ export const Blinky: React.FC<{ pose?: Partial<Pose>; size: number; iris?: strin
 
   const limbs = [-1, 1].map((side) => {
     const hip = [cx + side * 10, cy + ry * 0.9];
-    const foot = [cx + side * 12, 88.5 - lift];
+    const phase = p.walk === undefined ? null : p.walk + (side > 0 ? Math.PI : 0);
+    const foot = [cx + side * 12 + (phase === null ? 0 : 5 * Math.cos(phase)), 88.5 - lift - (phase === null ? 0 : 3.5 * Math.max(0, Math.sin(phase)))];
     const shoulder = [cx + side * rx * 0.93, cy + ry * 0.12];
-    const a = ((150 - 125 * p.arms) * Math.PI) / 180;
-    const hand = [shoulder[0] + side * 16 * Math.sin(a), shoulder[1] - 16 * Math.cos(a)];
+    const a = ((150 - 125 * (p.armsBySide?.[side > 0 ? 1 : 0] ?? p.arms)) * Math.PI) / 180;
+    const arm = 16 + (p.reach ?? 0);
+    const hand = [shoulder[0] + side * arm * Math.sin(a), shoulder[1] - arm * Math.cos(a)];
     const ctrl = [(shoulder[0] + hand[0]) / 2 + side * 2, (shoulder[1] + hand[1]) / 2 + 2];
     return (
       <g key={side}>
         <line x1={hip[0]} y1={hip[1]} x2={foot[0]} y2={foot[1]} stroke={INK} strokeWidth={line} strokeLinecap="round" />
         <ellipse cx={foot[0] + side * 1.5} cy={foot[1]} rx={4.5} ry={2} fill={INK} />
         <path d={`M${shoulder[0]},${shoulder[1]} Q${ctrl[0]},${ctrl[1]} ${hand[0]},${hand[1]}`} stroke={INK} strokeWidth={line} strokeLinecap="round" fill="none" />
+        {held && <g transform={`translate(${hand[0]} ${hand[1]})`}>{held[side > 0 ? 1 : 0]}</g>}
         <circle cx={hand[0]} cy={hand[1]} r={2.8} fill={INK} />
       </g>
     );
@@ -104,10 +121,21 @@ export const Blinky: React.FC<{ pose?: Partial<Pose>; size: number; iris?: strin
               <path d={`M${left},${lower} Q${cx},${lower - ry * 0.5} ${right},${lower}`} stroke={INK} strokeWidth={line * 0.8} fill="none" />
             </>
           )}
+          {!!p.shut && (
+            <path
+              d={`M30,${cy + 3} C40,${cy + 15} 60,${cy + 15} 70,${cy + 3} M38,${cy + 10} l-3,7 M50,${cy + 12} v7 M62,${cy + 10} l3,7`}
+              stroke={INK}
+              strokeWidth={line}
+              strokeLinecap="round"
+              fill="none"
+              opacity={p.shut}
+            />
+          )}
           {p.blush &&
             [-1, 1].map((s) => <ellipse key={s} cx={cx + s * rx * 0.62} cy={cy + ry * 0.5} rx={5} ry={2.5} fill="rgb(255,128,140)" opacity={0.5} />)}
         </g>
         <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={INK} strokeWidth={line} />
+        {cap && <g transform={`translate(${cx} ${cy}) scale(${rx / 33} ${ry / 33})`}>{cap}</g>}
       </g>
     </svg>
   );

@@ -5,7 +5,7 @@ This is the build brief for the Horizon redesign of Blinky. It assumes you have 
 Read in this order:
 
 1. This file: what to build, where, and what must not change.
-2. [motion-spec.md](motion-spec.md): every motion (M01–M22), with tokens, timings, interruptibility and Reduce Motion.
+2. [motion-spec.md](motion-spec.md): every motion (M01–M28), with tokens, timings, interruptibility and Reduce Motion.
 3. The design canvas "Blinky Redesign" (Claude Design artifact), for pixels. A board index is at the end of this file.
 
 Pick the canvas page you need:
@@ -211,6 +211,7 @@ The boards are `Overlay.dc.html`, `OverlayLab.dc.html` and `OverlayStates.dc.htm
 | Working, menu closed | Status item image swaps only (7 per cycle, plus glance and the open spring) |
 | Menu open | Header drawn once; Blinky blink only |
 | Peek visible | 600 ms entrance, a 1 Hz dot fade, a 400 ms exit; panel ordered out after |
+| Prayer card visible | 1.2 s entrance, one short scene, then gentle loops (beads, blink, light); panel ordered out after |
 | Overlay visible | 1.25 s entrance, then the sun's single linear animation, cloud loop, blink, a 1 Hz count; ordered out after |
 | Settings / onboarding open | Blink and drift loops; released on close (`WindowPresenter` already tears views down) |
 

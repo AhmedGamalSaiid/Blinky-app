@@ -10,6 +10,8 @@ struct BlinkyView: View {
     var size: CGFloat = 120
     var iris: Color = .accentColor
     var drifting = true  // false leaves only the blink
+    var cap = false
+    var outfit: Outfit?  // prayer scenes: what Blinky carries, and each part's place
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // Every layer is drawn once; motion only moves layers, so nothing redraws per frame.
@@ -20,18 +22,39 @@ struct BlinkyView: View {
         ZStack {
             layer(drawShadow)
             ZStack {
-                layer { drawBody(in: &$0, side: $1, pose: p) }
+                if let outfit {
+                    limbs(outfit)
+                    layer(drawBall)
+                } else {
+                    layer { drawBody(in: &$0, side: $1, pose: p) }
+                }
                 ZStack {
                     layer { drawIris(in: &$0, side: $1, pose: p) }
                         .loop(!reduceMotion && drifting && p.drifts, duration: 3.5) { v, up in
                             v.offset(x: (up ? 0.016 : -0.016) * size, y: (up ? 0.009 : -0.006) * size)
                         }
+                        .offset(x: (outfit?.look.x ?? 0) * size, y: (outfit?.look.y ?? 0) * size)
                     layer { drawLid(in: &$0, side: $1, pose: p) }
-                        .blinking(!reduceMotion && mood != .happy && mood != .asleep, travel: 0.72 * size)
+                        .background { Rectangle().fill(lidColor).offset(y: 1 - size) }  // the canvas cuts the lid off at its top edge
+                        .blinking(!reduceMotion && mood != .happy && mood != .asleep && outfit?.blinks != false, travel: 0.72 * size)
+                        .offset(y: (outfit?.lid ?? 0) * 0.66 * size)
+                    if let outfit {
+                        layer(drawShutEye).opacity(outfit.lashes)
+                        layer { drawLowerLid(in: &$0, side: $1, amount: 0.12) }.offset(y: (1 - outfit.smile) * 0.2 * size)
+                        layer(drawBlush).opacity(outfit.blush)
+                    }
                 }
                 .mask { Circle().frame(width: 0.66 * size, height: 0.66 * size).offset(y: -0.05 * size) }
                 layer { drawFront(in: &$0, side: $1, pose: p) }
+                if cap || outfit != nil {
+                    PrayerCap(unit: size / 100)
+                        .offset(y: (-0.05 - (outfit?.capLift ?? 0)) * size)
+                        .transition(.offset(y: -0.14 * size).combined(with: .opacity))
+                }
             }
+            .scaleEffect(x: 1 + 0.025 * (outfit?.nod ?? 0), y: 1 - 0.05 * (outfit?.nod ?? 0), anchor: UnitPoint(x: 0.5, y: 0.885))
+            .rotationEffect(.degrees(outfit?.lean ?? 0), anchor: UnitPoint(x: 0.5, y: 0.9))
+            .offset(y: -0.018 * (outfit?.bob ?? 0) * size)
             .loop(!reduceMotion && mood == .stretching, duration: 2.85) { v, up in
                 v.rotationEffect(.degrees(up ? 7 : -7), anchor: UnitPoint(x: 0.5, y: 0.9))
             }
@@ -43,6 +66,50 @@ struct BlinkyView: View {
         .frame(width: size, height: size)
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
+    }
+
+    /// Where each part is in a prayer scene. Only offsets, angles and opacities, so moving one redraws nothing.
+    /// Distances are fractions of the size. The cap's brim ends above the pupil even when `look` is all the way up.
+    struct Outfit {
+        var holding = true       // beads and mat
+        var blinks = true
+        var look = CGPoint.zero
+        var lid = 0.0            // 1 slides the upper lid shut
+        var lashes = 0.0, smile = 0.0, blush = 0.0
+        var lean = 0.0           // degrees
+        var nod = 0.0, bob = 0.0
+        var stride = 0.0         // −1…1, the legs' swing while walking
+        var capLift = 0.0
+        var matArm = 0.0         // degrees above its resting place
+        var matOpen = 0.42       // 0 rolled up, 1 hanging open
+        var tuck = 0.0           // 1 is under the arm
+    }
+
+    /// Legs and arms as their own layers. Beads go in the viewer's left hand, Blinky's right, in both languages.
+    private func limbs(_ o: Outfit) -> some View {
+        let u = size / 100
+        return ForEach([-1.0, 1.0], id: \.self) { side in
+            layer { drawLeg(in: &$0, side: $1, on: side) }
+                .rotationEffect(.degrees(17 * side * o.stride), anchor: UnitPoint(x: 0.5 + side * 0.1, y: 0.75))
+            let raised = !o.holding ? 0 : side < 0 ? 0.36 : 0.3
+            let hand = Self.hand(side, raised: raised)
+            let turn = side > 0 ? -o.matArm + 15 * o.tuck : 0
+            ZStack {
+                layer { drawArm(in: &$0, side: $1, on: side, raised: raised) }
+                Group {
+                    if o.holding && side < 0 {
+                        PrayerBeads(unit: u, moving: !reduceMotion).rotationEffect(.degrees(-o.lean))
+                    } else if o.holding {
+                        PrayerMat(unit: u, open: o.matOpen * (1 - o.tuck))
+                            .rotationEffect(.degrees(4 + 4 * o.tuck - turn))
+                            .offset(x: -7 * o.tuck * u, y: -7.5 * o.tuck * u)
+                    }
+                }
+                .offset(x: (hand.x - 0.5) * size, y: (hand.y - 0.5) * size)
+                layer { g, s in g.fill(circle(CGPoint(x: hand.x * s, y: hand.y * s), s * 0.028), with: .color(ink)) }
+            }
+            .rotationEffect(.degrees(turn), anchor: UnitPoint(x: 0.5 + side * 0.307, y: 0.49))
+        }
     }
 
     struct Pose {
@@ -100,28 +167,42 @@ struct BlinkyView: View {
     }
 
     private func drawBody(in g: inout GraphicsContext, side s: CGFloat, pose p: Pose) {
+        for side in [-1.0, 1.0] {
+            drawLeg(in: &g, side: s, on: side)
+            drawArm(in: &g, side: s, on: side, raised: p.arms)
+        }
+        drawBall(in: &g, side: s)
+    }
+
+    private func drawLeg(in g: inout GraphicsContext, side s: CGFloat, on side: Double) {
+        let foot = CGPoint(x: s * (0.5 + side * 0.12), y: s * 0.885)
+        var leg = Path()
+        leg.move(to: CGPoint(x: s * (0.5 + side * 0.1), y: s * (0.45 + 0.33 * 0.9)))
+        leg.addLine(to: foot)
+        g.stroke(leg, with: .color(ink), style: StrokeStyle(lineWidth: s * 0.028, lineCap: .round))
+        g.fill(Path(ellipseIn: CGRect(x: foot.x - s * 0.045 + side * s * 0.015, y: foot.y - s * 0.02, width: s * 0.09, height: s * 0.04)), with: .color(ink))
+    }
+
+    /// Where a hand ends up, as a fraction of the side.
+    private static func hand(_ side: Double, raised: Double) -> CGPoint {
+        let angle = (150 - 125 * raised) * .pi / 180  // measured from straight up
+        return CGPoint(x: 0.5 + side * (0.33 * 0.93 + 0.16 * sin(angle)), y: 0.45 + 0.33 * 0.12 - 0.16 * cos(angle))
+    }
+
+    private func drawArm(in g: inout GraphicsContext, side s: CGFloat, on side: Double, raised: Double) {
+        let shoulder = CGPoint(x: s * (0.5 + side * 0.33 * 0.93), y: s * (0.45 + 0.33 * 0.12))
+        let at = Self.hand(side, raised: raised)
+        let hand = CGPoint(x: at.x * s, y: at.y * s)
+        var arm = Path()
+        arm.move(to: shoulder)
+        arm.addQuadCurve(to: hand, control: CGPoint(x: (shoulder.x + hand.x) / 2 + side * s * 0.02, y: (shoulder.y + hand.y) / 2 + s * 0.02))
+        g.stroke(arm, with: .color(ink), style: StrokeStyle(lineWidth: s * 0.028, lineCap: .round))
+        g.fill(circle(hand, s * 0.028), with: .color(ink))
+    }
+
+    private func drawBall(in g: inout GraphicsContext, side s: CGFloat) {
         let r = s * 0.33
         let c = CGPoint(x: s * 0.5, y: s * 0.45)
-        let round = StrokeStyle(lineWidth: s * 0.028, lineCap: .round)
-        for side in [-1.0, 1.0] {
-            let hip = CGPoint(x: c.x + side * s * 0.1, y: c.y + r * 0.9)
-            let foot = CGPoint(x: c.x + side * s * 0.12, y: s * 0.885)
-            var leg = Path()
-            leg.move(to: hip)
-            leg.addLine(to: foot)
-            g.stroke(leg, with: .color(ink), style: round)
-            g.fill(Path(ellipseIn: CGRect(x: foot.x - s * 0.045 + side * s * 0.015, y: foot.y - s * 0.02, width: s * 0.09, height: s * 0.04)), with: .color(ink))
-
-            let shoulder = CGPoint(x: c.x + side * r * 0.93, y: c.y + r * 0.12)
-            let angle = (150 - 125 * p.arms) * .pi / 180  // measured from straight up
-            let hand = CGPoint(x: shoulder.x + side * s * 0.16 * sin(angle), y: shoulder.y - s * 0.16 * cos(angle))
-            var arm = Path()
-            arm.move(to: shoulder)
-            arm.addQuadCurve(to: hand, control: CGPoint(x: (shoulder.x + hand.x) / 2 + side * s * 0.02, y: (shoulder.y + hand.y) / 2 + s * 0.02))
-            g.stroke(arm, with: .color(ink), style: round)
-            g.fill(circle(hand, s * 0.028), with: .color(ink))
-        }
-
         g.fill(ball(s), with: .radialGradient(Gradient(colors: [.white, Color(white: 0.86)]),
                                               center: CGPoint(x: c.x - r * 0.3, y: c.y - r * 0.35), startRadius: 0, endRadius: r * 1.5))
     }
@@ -154,8 +235,11 @@ struct BlinkyView: View {
         lid.closeSubpath()
         eye.fill(lid, with: .color(lidColor))
         if p.lid > 0.01 { eye.stroke(lash, with: .color(ink), lineWidth: line) }
-        guard mood == .asleep else { return }
-        // Shut eye with lashes, matching the paused menu bar icon.
+        if mood == .asleep { drawShutEye(in: &eye, side: s) }
+    }
+
+    /// Shut eye with lashes, matching the paused menu bar icon.
+    private func drawShutEye(in eye: inout GraphicsContext, side s: CGFloat) {
         var shut = Path()
         shut.move(to: CGPoint(x: s * 0.3, y: s * 0.48))
         shut.addCurve(to: CGPoint(x: s * 0.7, y: s * 0.48), control1: CGPoint(x: s * 0.4, y: s * 0.6), control2: CGPoint(x: s * 0.6, y: s * 0.6))
@@ -163,38 +247,43 @@ struct BlinkyView: View {
             shut.move(to: CGPoint(x: s * x, y: s * y))
             shut.addLine(to: CGPoint(x: s * (x + (x - 0.5) * 0.25), y: s * (y + 0.07)))
         }
-        eye.stroke(shut, with: .color(ink), style: StrokeStyle(lineWidth: line, lineCap: .round))
+        eye.stroke(shut, with: .color(ink), style: StrokeStyle(lineWidth: s * 0.028, lineCap: .round))
     }
 
     private func drawFront(in gc: inout GraphicsContext, side s: CGFloat, pose p: Pose) {
+        var eye = gc
+        eye.clip(to: ball(s))
+        if p.lowerLid > 0.01 { drawLowerLid(in: &eye, side: s, amount: p.lowerLid) }
+        if p.blush { drawBlush(in: &eye, side: s) }
+        gc.stroke(ball(s), with: .color(ink), lineWidth: s * 0.028)
+    }
+
+    private func drawLowerLid(in eye: inout GraphicsContext, side s: CGFloat, amount: Double) {
         let line = s * 0.028, r = s * 0.33
         let c = CGPoint(x: s * 0.5, y: s * 0.45)
         let left = c.x - r - line, right = c.x + r + line
-        var eye = gc
-        eye.clip(to: ball(s))
-        if p.lowerLid > 0.01 {
-            let edge = c.y + r - 2 * r * p.lowerLid
-            var lash = Path()
-            lash.move(to: CGPoint(x: left, y: edge))
-            lash.addQuadCurve(to: CGPoint(x: right, y: edge), control: CGPoint(x: c.x, y: edge - r * 0.5))
-            var lid = lash
-            lid.addLine(to: CGPoint(x: right, y: c.y + r + line))
-            lid.addLine(to: CGPoint(x: left, y: c.y + r + line))
-            lid.closeSubpath()
-            eye.fill(lid, with: .color(lidColor))
-            eye.stroke(lash, with: .color(ink), lineWidth: line * 0.8)
+        let edge = c.y + r - 2 * r * amount
+        var lash = Path()
+        lash.move(to: CGPoint(x: left, y: edge))
+        lash.addQuadCurve(to: CGPoint(x: right, y: edge), control: CGPoint(x: c.x, y: edge - r * 0.5))
+        var lid = lash
+        lid.addLine(to: CGPoint(x: right, y: c.y + r + line))
+        lid.addLine(to: CGPoint(x: left, y: c.y + r + line))
+        lid.closeSubpath()
+        eye.fill(lid, with: .color(lidColor))
+        eye.stroke(lash, with: .color(ink), lineWidth: line * 0.8)
+    }
+
+    private func drawBlush(in eye: inout GraphicsContext, side s: CGFloat) {
+        let r = s * 0.33
+        for side in [-1.0, 1.0] {
+            eye.fill(Path(ellipseIn: CGRect(x: s * 0.5 + side * r * 0.62 - s * 0.05, y: s * 0.45 + r * 0.5 - s * 0.025, width: s * 0.1, height: s * 0.05)),
+                     with: .color(Color(red: 1, green: 0.5, blue: 0.55).opacity(0.5)))
         }
-        if p.blush {
-            for side in [-1.0, 1.0] {
-                eye.fill(Path(ellipseIn: CGRect(x: c.x + side * r * 0.62 - s * 0.05, y: c.y + r * 0.5 - s * 0.025, width: s * 0.1, height: s * 0.05)),
-                         with: .color(Color(red: 1, green: 0.5, blue: 0.55).opacity(0.5)))
-            }
-        }
-        gc.stroke(ball(s), with: .color(ink), lineWidth: line)
     }
 }
 
-private extension View {
+extension View {
     /// Swings between two states for ever while `on`; otherwise rests in the `false` state, or untouched.
     @ViewBuilder func loop<V: View>(_ on: Bool, duration: Double,
                                     _ apply: @escaping @Sendable (PlaceholderContentView<Self>, Bool) -> V) -> some View {
@@ -206,7 +295,7 @@ private extension View {
     }
 
     /// A 200 ms blink every 4.6 s (M12).
-    @ViewBuilder func blinking(_ on: Bool, travel: CGFloat) -> some View {
+    @ViewBuilder fileprivate func blinking(_ on: Bool, travel: CGFloat) -> some View {
         if on {
             phaseAnimator([false, true]) { view, shut in
                 view.offset(y: shut ? travel : 0)

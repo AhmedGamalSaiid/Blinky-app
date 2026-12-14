@@ -54,6 +54,14 @@ final class OverlayController {
     }
 }
 
+/// Closes the bubble on the first click, even though the panel never becomes key.
+final class PeekPanel: NSPanel {
+    var onClick: () -> Void = {}
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown { onClick() } else { super.sendEvent(event) }
+    }
+}
+
 /// Borderless panels can't take keyboard focus unless they say so.
 final class KeyPanel: NSPanel {
     override var canBecomeKey: Bool { true }
@@ -285,6 +293,11 @@ enum PeekStyle: Equatable {
     case warning
     case question
     case reply(BlinkyView.Mood)
+    case prayer(PrayerScene)  // the larger illustrated card
+
+    var isPrayer: Bool {
+        if case .prayer = self { true } else { false }
+    }
 
     /// Blinky gets drowsier the more you snooze.
     static func replyMood(_ count: Int, serious: Bool) -> BlinkyView.Mood {
@@ -311,13 +324,14 @@ final class PeekController {
         let state = PeekState()
         let host = NSHostingView(rootView: PeekView(text: text, style: style, state: state, growsFromLeft: rtlBar))
         let size = host.fittingSize
-        let panel = NSPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        let panel = PeekPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false  // drawn by the view, so it follows the growing bubble
         panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .transient, .ignoresCycle]
-        panel.ignoresMouseEvents = true
+        panel.ignoresMouseEvents = !style.isPrayer  // a prayer card stays a while, so a click closes it
+        panel.onClick = { [weak self] in self?.hide() }
         panel.contentView = host
 
         let screen = NSScreen.main ?? NSScreen.screens[0]
@@ -335,8 +349,9 @@ final class PeekController {
 
         let speak = DispatchWorkItem { announce(style == .question ? text + " " + Messages.stillThereHint : text) }  // as the words land
         announceWork = speak
-        let delay = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : 0.42
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: speak)
+        var waits = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        if style.isPrayer { waits = false }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (waits ? 0.42 : 0), execute: speak)
 
         let work = DispatchWorkItem { [weak self] in self?.hide() }
         hideWork = work
@@ -376,7 +391,7 @@ struct PeekView: View {
         let visible = state.visible
         let shape = Pill(progress: visible || reduceMotion ? 1 : 0, fromLeft: growsFromLeft)
         let dark = scheme == .dark
-        bubble
+        content
             .blinkyLanguage()
             .background(shape.fill(dark ? Color(hex: 0x2C303E, 0.97) : .white.opacity(0.97))
                 .shadow(color: Color(hex: 0x141828, 0.2), radius: 15, y: 10))
@@ -396,6 +411,31 @@ struct PeekView: View {
                 start = Date()
                 state.visible = true
             }
+    }
+
+    @ViewBuilder private var content: some View {
+        if case .prayer(let scene) = style { card(scene) } else { bubble }
+    }
+
+    /// The words sit on the bubble, never on the sky, so their contrast is the same in every scene.
+    private func card(_ scene: PrayerScene) -> some View {
+        let visible = state.visible
+        return VStack(spacing: 0) {
+            PrayerSceneView(scene: scene)
+            Text(text)
+                .font(.blinky(14, .semibold))
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .frame(width: PrayerSceneView.size.width, alignment: .leading)
+                .frame(minHeight: 44)
+                .offset(y: visible || reduceMotion ? 0 : 4)
+                .opacity(visible || reduceMotion ? 1 : 0)
+                .animation(reduceMotion ? nil : visible ? Motion.outExpo(0.18).delay(0.42) : Motion.outExpo(0.15), value: visible)
+        }
+        .frame(width: PrayerSceneView.size.width)
+        .fixedSize()
     }
 
     private var bubble: some View {

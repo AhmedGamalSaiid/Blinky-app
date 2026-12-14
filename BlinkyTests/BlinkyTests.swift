@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Testing
 @testable import Blinky
 
@@ -191,6 +191,17 @@ struct HorizonSceneTests {
 }
 
 @MainActor struct PeekTests {
+    @Test func oneClickClosesTheBubble() throws {
+        let panel = PeekPanel(contentRect: NSRect(x: 0, y: 0, width: 10, height: 10), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+        var clicks = 0
+        panel.onClick = { clicks += 1 }
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            panel.sendEvent(try #require(NSEvent.mouseEvent(with: type, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: panel.windowNumber,
+                                                            context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+        }
+        #expect(clicks == 1)
+    }
+
     @Test func replyMoodFollowsSnoozeCount() {
         #expect(PeekStyle.replyMood(1, serious: false) == .idle)
         #expect(PeekStyle.replyMood(2, serious: false) == .sleepy(0.62))

@@ -2092,6 +2092,26 @@
           }
         }
       }
+    },
+    "All set. No more reminders for %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمّ. لا مزيد من التذكيرات بصلاة %@."
+          }
+        }
+      }
+    },
+    "That's okay. %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا بأس. %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
