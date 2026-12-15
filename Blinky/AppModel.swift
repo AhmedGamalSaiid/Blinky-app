@@ -202,7 +202,8 @@ final class AppModel {
         guard !isAway else { return }
 
         if clock.interval != Prefs.workInterval { clock.interval = Prefs.workInterval }
-        switch clock.advance(by: dt, idle: Self.idleSeconds(), longBreaks: Prefs.longBreaks) {
+        switch clock.advance(by: dt, idle: Self.idleSeconds(), sinceTyping: Self.secondsSinceTyping(),
+                             longBreaks: Prefs.longBreaks) {
         case .warning?:
             if Prefs.warning && !FocusGuard.shouldDefer() { peek.show(Say.warning, for: 5, style: .warning) }
         case .breakDue(let long)?:
@@ -292,6 +293,10 @@ final class AppModel {
 
     static func idleSeconds() -> TimeInterval {
         CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+    }
+
+    static func secondsSinceTyping() -> TimeInterval {
+        CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown)
     }
 
     private func observeSystem() {
