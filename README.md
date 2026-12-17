@@ -19,11 +19,13 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 
 ---
 
-## 🆕 What's new in 1.6
+## 🆕 What's new in 1.7
 
-- 🕌 **Prayer cards**: Blinky puts on a prayer cap and brings beads and a mat. The card stays for 30 seconds, and waits until your call or film is over.
-- 🌙 **Prayer end times**: Isha's last reminder now comes before dawn, when its time really ends, instead of before the middle of the night.
-- 👋 **"Are you still here?"** (since 1.5): after 3 minutes without mouse or keyboard, Blinky asks, then pauses until you're back.
+- 🎧 **Calls and films aren't rest**: sitting through a long call or film without typing no longer resets your break countdown, so the next break still comes on time.
+- 🌙 **Ramadan Isha** (Umm al-Qura): the later Isha now starts on the first night of Ramadan and ends on the eve of Eid, since the Islamic day begins at sunset.
+- 🕌 **No late "It's time"**: if a call outlasts the adhan by more than 10 minutes, Blinky skips the card instead of announcing a prayer that started long ago.
+- 🔔 **Prayer chime**: Blinky now asks for notification sound along with alerts. Allowed notifications before? Turn on sound for Blinky in System Settings › Notifications.
+- 🕌 **Prayer cards** (since 1.6): Blinky puts on a prayer cap and brings beads and a mat, and waits until your call or film is over.
 
 New here? See [how to install Blinky](#-install-on-your-mac).
 
@@ -37,7 +39,7 @@ New here? See [how to install Blinky](#-install-on-your-mac).
 - 🧘 **Stretch break** of 5 minutes, at the first break after an hour of screen time (every second break if yours are hourly).
 - 🎬 **Never interrupts** full-screen video, slideshows or calls (Zoom, Teams, FaceTime, Webex, Slack).
 - ⏸️ **Pauses by itself** when your Mac sleeps, the screen locks, or you step away.
-- 👋 **Asks "Are you still here?"** after 3 minutes without mouse or keyboard. Move the mouse or press a key to say yes; after 30 seconds without an answer Blinky pauses, then resumes by itself when you're back. Away for 5 minutes or more counts as rest, so the countdown starts over.
+- 👋 **Asks "Are you still here?"** after 3 minutes without mouse or keyboard. Move the mouse or press a key to say yes; after 30 seconds without an answer Blinky pauses, then resumes by itself when you're back. Away for 5 minutes or more counts as rest, so the countdown starts over. A call or full-screen film without input doesn't count.
 - 🕌 **Prayer reminders** (optional, off by default): a notification when each prayer begins, a gentle check-in, and one last reminder before its time ends. Say "I prayed" once and Blinky stays quiet until the next one.
 - 🌍 **English and Arabic**: follows your Mac's language (or set it per app in System Settings › General › Language & Region). Arabic is right-to-left and uses the thmanyah sans typeface.
 - 🔒 **Private**: no account, no tracking, no internet. Everything stays on your Mac.
@@ -215,7 +217,7 @@ xcodebuild -project Blinky.xcodeproj -scheme Blinky -derivedDataPath build test
 
 The tests cover the timer logic (warning, break, typing hold, idle question and pause, stretch break, snooze), the streak,
 and that every message stays one short line. They also cover the prayer reminders: which one is due, and the calculated times
-against published timetables for Cairo, Makkah and London.
+against published timetables for Cairo, Makkah and London, including Ramadan's later Isha at Umm al-Qura.
 
 ### Edit the jokes
 
