@@ -77,7 +77,9 @@ enum PrayerTimetable {
                 var hijri = Calendar(identifier: .islamicUmmAlQura)
                 hijri.timeZone = calendar.timeZone
                 // Umm al-Qura's Isha is 120 minutes after Maghrib in Ramadan instead of 90.
-                if hijri.component(.month, from: start + 12 * 3600) == 9 { ramadanDelay = 30 }
+                // Isha belongs to the Islamic day that starts at sunset, so read the month at the next day's noon,
+                // as PrayerScene does: the first night of Ramadan gets 120, the eve of Eid 90.
+                if hijri.component(.month, from: start + 36 * 3600) == 9 { ramadanDelay = 30 }
             }
             p.adjustments.isha += ramadanDelay
             // Some methods start Maghrib 3 to 7 safety minutes after sunset. Asr ends at the real one.

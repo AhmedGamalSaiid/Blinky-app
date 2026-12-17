@@ -44,7 +44,7 @@ struct PrayerSection: View {
         // Before asking too: the request waits for an answer, and its banner is easy to miss.
         notificationsOff = await center.notificationSettings().authorizationStatus != .authorized
         guard ask else { return }
-        _ = try? await center.requestAuthorization(options: [.alert, .sound])
+        _ = try? await center.requestAuthorization(options: .blinky)
         notificationsOff = await center.notificationSettings().authorizationStatus != .authorized
     }
 

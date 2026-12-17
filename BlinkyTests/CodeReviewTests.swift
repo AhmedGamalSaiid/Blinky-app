@@ -1,10 +1,9 @@
 import Foundation
 import Testing
+import UserNotifications
 @testable import Blinky
 
 /// Regression tests from a code review of `main`.
-/// Tests wrapped in `withKnownIssue` pin down bugs that are still open: they pass today, and once the bug
-/// is fixed Swift Testing reports "known issue was not recorded", which is the cue to unwrap them.
 
 private let riyadh = TimeZone(identifier: "Asia/Riyadh")!
 private let makkah = PrayerSettings(latitude: 21.4, longitude: 39.8, method: .ummAlQura)
@@ -45,12 +44,10 @@ struct RamadanIshaTests {
     }
 
     /// Isha belongs to the Islamic day that starts at sunset, so the evening of 7 February is already Ramadan.
-    /// PrayerTimetable reads the Hijri month at civil noon, so it still uses 90 minutes. (PrayerTimetable.swift:80)
     @Test func firstNightOfRamadanHasTheLongerIsha() {
         #expect(hijriMonth(2027, 2, 7) == 8 && hijriMonth(2027, 2, 8) == 9)  // the fixture is what we think it is
-        withKnownIssue("Ramadan Isha delay is read at civil noon instead of after sunset") {
-            #expect(ishaGap(2027, 2, 7) == 120)
-        }
+        #expect(ishaGap(2027, 2, 7) == 120)
+        #expect(ishaGap(2027, 2, 6) == 90)
     }
 
     /// The evening before Eid is already Shawwal, so Isha is back to 90 minutes.
@@ -58,9 +55,8 @@ struct RamadanIshaTests {
         let eid = try #require((1...15).first { hijriMonth(2027, 3, $0) == 10 })
         let eve = eid - 1
         #expect(hijriMonth(2027, 3, eve) == 9)
-        withKnownIssue("Ramadan Isha delay is read at civil noon instead of after sunset") {
-            #expect(ishaGap(2027, 3, eve) == 90)
-        }
+        #expect(ishaGap(2027, 3, eve) == 90)
+        #expect(ishaGap(2027, 3, eve - 1) == 120)
     }
 
     /// Maghrib ends at twilight and Isha's adhan may come up to 30 minutes later in Ramadan, never more.
@@ -102,14 +98,16 @@ struct HeldCardTests {
     }
 
     /// A 60-minute call from just before Maghrib: the adhan is held, the check-in is dropped for being too close
-    /// to the last call, and the card should not say "It's time for Maghrib" 58 minutes late. (PrayerClock.swift:70)
+    /// to the last call, and the card should not say "It's time for Maghrib" 58 minutes late.
     @Test func heldAdhanIsDroppedAfterTheGrace() {
         var c = clock()
         c.holdCard(.adhan, for: c.windows[0])
-        withKnownIssue("releaseCard ignores adhanGrace for a held adhan") {
-            #expect(c.releaseCard(at: noon + 58 * 60) == nil)
-        }
+        #expect(c.releaseCard(at: noon + 58 * 60) == nil)
         #expect(!c.hasHeldCard)
+        c.holdCard(.adhan, for: c.windows[0])
+        #expect(c.releaseCard(at: noon + PrayerClock.adhanGrace) == nil)  // the same edge as due()
+        c.holdCard(.adhan, for: c.windows[0])
+        #expect(c.releaseCard(at: noon + PrayerClock.adhanGrace - 1)?.step == .adhan)
     }
 
     @Test func releaseAlwaysClearsTheHold() {
@@ -218,6 +216,62 @@ struct BreakClockEdgeTests {
             if case .breakDue? = event { return event }
         }
         return nil
+    }
+}
+
+/// A long call or full-screen film with no input must not count as rest. (AppModel.tick)
+struct FocusedIdleTests {
+    @Test func idleDuringACallIsNotIdle() {
+        var call = BreakClock(interval: 1200)
+        #expect(call.countedIdle(45 * 60, focused: { true }) == 0)
+        var away = BreakClock(interval: 1200)
+        #expect(away.countedIdle(45 * 60, focused: { false }) == 45 * 60)
+    }
+
+    @Test func focusIsOnlyCheckedOnceIdleMatters() {
+        var clock = BreakClock(interval: 1200)
+        var asked = 0
+        #expect(clock.countedIdle(30, focused: { asked += 1; return true }) == 30)
+        #expect(asked == 0)
+        #expect(clock.countedIdle(180, focused: { asked += 1; return true }) == 0)
+        #expect(clock.countedIdle(181, focused: { asked += 1; return true }) == 1)  // not asked again for a while
+        #expect(asked == 1)
+    }
+
+    /// The other side ends the call: idle counts from then, not from the last key press before the call.
+    @Test func idleCountsFromTheEndOfACall() {
+        var clock = BreakClock(interval: 1200)
+        var inCall = true
+        for second in 1...(45 * 60) { _ = clock.countedIdle(TimeInterval(second), focused: { inCall }) }
+        inCall = false
+        let afterCall = clock.countedIdle(45 * 60 + 10, focused: { inCall })
+        #expect(afterCall < clock.askAfter)
+        #expect(clock.countedIdle(45 * 60 + 400, focused: { inCall }) == 400)  // away since the call ended
+        #expect(clock.countedIdle(2, focused: { inCall }) == 2)  // a key press starts over
+    }
+
+    /// The scenario from the review: a 45-minute call, then the first key press.
+    @Test func aLongCallKeepsCountingTowardTheBreak() {
+        var clock = BreakClock(interval: 1200)
+        var events: [BreakClock.Event] = []
+        for second in 1...(45 * 60) {
+            let idle = clock.countedIdle(TimeInterval(second), focused: { true })
+            if let e = clock.advance(by: 1, idle: idle) {
+                events.append(e)
+                if case .breakDue = e { clock.startCycle() }  // deferred, as AppModel does during a call
+            }
+        }
+        #expect(!events.contains(.stillThere) && !events.contains(.cameBack))
+        #expect(!clock.isIdle)
+        #expect(clock.activeSinceLongBreak == 45 * 60)  // no fresh restart
+    }
+}
+
+struct NotificationPermissionTests {
+    /// macOS shows the prompt once, so every request must include sound or the prayer chime stays off.
+    @Test func askForSoundWithAlerts() {
+        #expect(UNAuthorizationOptions.blinky.contains(.alert))
+        #expect(UNAuthorizationOptions.blinky.contains(.sound))
     }
 }
 

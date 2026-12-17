@@ -22,6 +22,7 @@ struct BreakClock {
     private var rested = false
     private var warned = false
     private var typingWait: TimeInterval = 0
+    private var focusSeenAtIdle: TimeInterval = 0  // the system's idle time when a call or film was last seen
 
     init(interval: TimeInterval) {
         self.interval = interval
@@ -33,6 +34,18 @@ struct BreakClock {
 
     /// How often a stretch really comes: at the first break after `longBreakEvery`, and never twice in a row.
     var stretchInterval: TimeInterval { max(2, (longBreakEvery / interval).rounded(.up)) * interval }
+
+    /// During a call or full-screen film, no input doesn't mean away, so it neither asks, pauses nor counts as rest.
+    /// Idle is counted from the last input or the last time focus was seen, whichever is later, so a call
+    /// the other side ends doesn't turn its silence into rest. `focused` asks the system, so it's checked
+    /// only once the counted idle would matter: at most once per `askAfter` during a long call.
+    mutating func countedIdle(_ idle: TimeInterval, focused: () -> Bool) -> TimeInterval {
+        if idle < focusSeenAtIdle { focusSeenAtIdle = 0 }  // input since: start counting from it
+        let counted = idle - focusSeenAtIdle
+        guard counted >= askAfter, focused() else { return counted }
+        focusSeenAtIdle = idle
+        return 0
+    }
 
     /// `sinceTyping` is seconds since the last key press: a due break holds while you type, up to `maxTypingWait`.
     mutating func advance(by dt: TimeInterval, idle: TimeInterval, sinceTyping: TimeInterval = .infinity,

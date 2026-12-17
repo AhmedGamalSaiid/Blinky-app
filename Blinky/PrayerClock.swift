@@ -70,6 +70,8 @@ struct PrayerClock {
     mutating func releaseCard(at now: Date) -> (window: PrayerWindow, step: PrayerStep)? {
         defer { held = nil }
         guard let held, current(at: now)?.key == held.window.key, !isPrayed(held.window) else { return nil }
+        // Like due(): "It's time for Dhuhr" only makes sense shortly after the adhan.
+        if held.step == .adhan && now >= held.window.start + Self.adhanGrace { return nil }
         return held
     }
 

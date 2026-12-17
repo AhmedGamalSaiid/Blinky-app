@@ -305,7 +305,7 @@ struct OnboardingView: View {
                     default:
                         Button("Allow") {
                             Task {
-                                _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])
+                                _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: .blinky)
                                 notifications = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
                             }
                         }
