@@ -256,7 +256,8 @@ final class AppModel {
         guard !isAway else { return }
 
         if clock.interval != Prefs.workInterval { clock.interval = Prefs.workInterval }
-        switch clock.advance(by: dt, idle: Self.idleSeconds(), sinceTyping: Self.secondsSinceTyping(),
+        let idle = clock.countedIdle(Self.idleSeconds(), focused: FocusGuard.shouldDefer)
+        switch clock.advance(by: dt, idle: idle, sinceTyping: Self.secondsSinceTyping(),
                              longBreaks: Prefs.longBreaks) {
         case .warning?:
             if Prefs.warning && peek.style?.isPrayer != true && !FocusGuard.shouldDefer() { peek.show(Say.warning, for: 5, style: .warning) }

@@ -27,6 +27,12 @@ extension Prefs {
     }
 }
 
+extension UNAuthorizationOptions {
+    /// What Blinky asks for, wherever it asks: macOS shows the prompt only once, so asking for less first
+    /// would leave the prayer chime off for good.
+    static let blinky: UNAuthorizationOptions = [.alert, .sound]
+}
+
 /// The optional prayer reminders. Does nothing at all until turned on in Settings.
 @Observable
 final class PrayerReminders: NSObject {
