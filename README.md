@@ -21,6 +21,8 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 
 ## 🆕 What's new in 1.7
 
+- 🪑 **No more breaks at an empty desk**: if you've stepped away when a break is due, Blinky waits for you instead of starting it. Mouse jigglers no longer make it think you're there.
+- ⏱️ **Time away counts fairly**: a short lock or sleep no longer wipes the hour that leads to your stretch break.
 - 🎧 **Calls and films aren't rest**: sitting through a long call or film without typing no longer resets your break countdown, so the next break still comes on time.
 - 🌙 **Ramadan Isha** (Umm al-Qura): the later Isha now starts on the first night of Ramadan and ends on the eve of Eid, since the Islamic day begins at sunset.
 - 🕌 **No late "It's time"**: if a call outlasts the adhan by more than 10 minutes, Blinky skips the card instead of announcing a prayer that started long ago.
