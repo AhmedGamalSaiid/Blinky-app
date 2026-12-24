@@ -1159,6 +1159,16 @@
         }
       }
     },
+    "Move the mouse or press any key to start your break.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرّك الفأرة أو اضغط أي مفتاح لتبدأ استراحتك."
+          }
+        }
+      }
+    },
     "Move the mouse or press any key. Otherwise I'll pause.": {
       "localizations": {
         "ar": {

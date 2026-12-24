@@ -74,8 +74,9 @@ final class AppModel {
     @ObservationIgnored private var iconGlance = false
     @ObservationIgnored private var lidSpring: Task<Void, Never>?
     @ObservationIgnored private var snoozeCount = 0
-    @ObservationIgnored private var isAway = false
+    @ObservationIgnored private var absence = Absence()
     @ObservationIgnored private var lastTick = Date()
+    @ObservationIgnored private lazy var input = InputWatch()  // lazy, so tests don't watch the mouse
     @ObservationIgnored private let overlay = OverlayController()
     @ObservationIgnored private let peek = PeekController()
     @ObservationIgnored private let windows = WindowPresenter()
@@ -214,7 +215,7 @@ final class AppModel {
     /// Records the answer, then a small moment for it, unless something else has the screen.
     func answerPrayer(_ prayed: Bool, for window: PrayerWindow) {
         if prayed { prayers.setPrayed(true, for: window) } else { prayers.notYet() }
-        guard session == nil, !isAway, !FocusGuard.shouldDefer() else { return }
+        guard session == nil, absence.reasons.isEmpty, !FocusGuard.shouldDefer() else { return }
         peek.show(prayed ? Messages.Prayers.settled(window) : Messages.Prayers.later(window),
                   style: .prayer(PrayerScene(prayed ? .prayed : .notYet, window)))
     }
@@ -241,24 +242,30 @@ final class AppModel {
         RunLoop.main.add(t, forMode: .common)  // keeps ticking while the menu is open
     }
 
-    private func tick() {
+    func tick() {
         let now = Date()
         let dt = min(now.timeIntervalSince(lastTick), 60)  // bigger gaps mean sleep, handled by notifications
         lastTick = now
 
+        let idle = input.idleSeconds
+        // In case macOS never said an absence ended. The few seconds skip the input that started it.
+        if !absence.reasons.isEmpty, now.timeIntervalSince(absence.since) > 5, idle < 2, Self.sessionIsVisible {
+            cameBack(Set(Absence.Reason.allCases))
+        }
+
         // Before the early returns: Pause is for breaks only, and a held reminder catches up after the break.
-        prayers.tick(busy: session != nil || isAway, idle: Self.idleSeconds() >= clock.restLimit)
+        prayers.tick(busy: session != nil || !absence.reasons.isDisjoint(with: [.asleep, .locked]),
+                     idle: Self.idleSeconds() >= clock.restLimit)
         if session != nil { return }
         if let pausedUntil {
             if now >= pausedUntil { resume() }
             return
         }
-        guard !isAway else { return }
+        guard absence.reasons.isEmpty else { return }
 
         if clock.interval != Prefs.workInterval { clock.interval = Prefs.workInterval }
-        let idle = clock.countedIdle(Self.idleSeconds(), focused: FocusGuard.shouldDefer)
         switch clock.advance(by: dt, idle: idle, sinceTyping: Self.secondsSinceTyping(),
-                             longBreaks: Prefs.longBreaks) {
+                             focused: FocusGuard.shouldDefer, longBreaks: Prefs.longBreaks) {
         case .warning?:
             if Prefs.warning && peek.style?.isPrayer != true && !FocusGuard.shouldDefer() { peek.show(Say.warning, for: 5, style: .warning) }
         case .breakDue(let long)?:
@@ -271,16 +278,16 @@ final class AppModel {
         case .stillThere?:
             if peek.style?.isPrayer != true && !FocusGuard.shouldDefer() { askStillThere() }
         case .cameBack?:
-            if peek.style == .question { peek.hide() }  // a prayer reminder may have taken its place
+            if peek.style?.isQuestion == true { peek.hide() }  // a prayer reminder may have taken its place
         case nil:
             break
         }
         updateIcon()
     }
 
-    /// Any key or mouse move is a yes; the bubble leaves by itself when the clock pauses.
+    /// Any key or mouse move is a yes; the bubble leaves by itself after 30 seconds.
     private func askStillThere() {
-        peek.show(Messages.stillThere, for: clock.idleLimit - clock.askAfter, style: .question)
+        peek.show(Messages.stillThere, for: clock.idleLimit - clock.askAfter, style: .question(breakDue: clock.remaining <= 0))
     }
 
     private func finishBreak() {
@@ -355,8 +362,14 @@ final class AppModel {
 
     // MARK: System
 
+    /// Any input, even posted by software. Breaks use `InputWatch` instead.
     static func idleSeconds() -> TimeInterval {
         CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+    }
+
+    private static var sessionIsVisible: Bool {
+        let session = CGSessionCopyCurrentDictionary() as? [String: Any]
+        return session?[kCGSessionOnConsoleKey] as? Bool ?? true && !PrayerReminders.screenIsLocked
     }
 
     static func secondsSinceTyping() -> TimeInterval {
@@ -366,29 +379,34 @@ final class AppModel {
     private func observeSystem() {
         let ws = NSWorkspace.shared.notificationCenter
         let dnc = DistributedNotificationCenter.default()
-        let events: [(NotificationCenter, Notification.Name, Bool)] = [
-            (ws, NSWorkspace.willSleepNotification, true), (ws, NSWorkspace.screensDidSleepNotification, true),
-            (dnc, Notification.Name("com.apple.screenIsLocked"), true),
-            (ws, NSWorkspace.didWakeNotification, false), (ws, NSWorkspace.screensDidWakeNotification, false),
-            (dnc, Notification.Name("com.apple.screenIsUnlocked"), false),
+        let events: [(NotificationCenter, Notification.Name, Absence.Reason, Bool)] = [
+            (ws, NSWorkspace.willSleepNotification, .asleep, true), (ws, NSWorkspace.didWakeNotification, .asleep, false),
+            (ws, NSWorkspace.screensDidSleepNotification, .asleep, true), (ws, NSWorkspace.screensDidWakeNotification, .asleep, false),
+            (dnc, Notification.Name("com.apple.screenIsLocked"), .locked, true),
+            (dnc, Notification.Name("com.apple.screenIsUnlocked"), .locked, false),
+            (dnc, Notification.Name("com.apple.screensaver.didstart"), .screenSaver, true),
+            (dnc, Notification.Name("com.apple.screensaver.didstop"), .screenSaver, false),
+            (ws, NSWorkspace.sessionDidResignActiveNotification, .switchedOut, true),
+            (ws, NSWorkspace.sessionDidBecomeActiveNotification, .switchedOut, false),
         ]
-        for (center, name, away) in events {
+        for (center, name, reason, away) in events {
             // The app observes for its whole life, so the tokens are never removed.
             _ = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { away ? self?.wentAway() : self?.cameBack() }
+                MainActor.assumeIsolated { away ? self?.wentAway(reason) : self?.cameBack([reason]) }
             }
         }
     }
 
-    private func wentAway() {
-        isAway = true
+    private func wentAway(_ reason: Absence.Reason) {
+        // The silence that led here was time away too, unless it was a call or film.
+        absence.begin(reason, at: Date() - clock.countedIdle(input.idleSeconds, focused: FocusGuard.shouldDefer))
         peek.hide()
         if session != nil { closeOverlay() }
     }
 
-    private func cameBack() {
-        isAway = false
-        clock.restartFresh()
+    private func cameBack(_ ended: Set<Absence.Reason>) {
+        guard let away = absence.end(ended, at: Date()) else { return }
+        clock.returned(after: away, breakLength: Prefs.breakLength)
         updateIcon()
     }
 

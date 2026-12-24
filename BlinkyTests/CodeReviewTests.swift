@@ -255,8 +255,7 @@ struct FocusedIdleTests {
         var clock = BreakClock(interval: 1200)
         var events: [BreakClock.Event] = []
         for second in 1...(45 * 60) {
-            let idle = clock.countedIdle(TimeInterval(second), focused: { true })
-            if let e = clock.advance(by: 1, idle: idle) {
+            if let e = clock.advance(by: 1, idle: TimeInterval(second), focused: { true }) {
                 events.append(e)
                 if case .breakDue = e { clock.startCycle() }  // deferred, as AppModel does during a call
             }

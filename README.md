@@ -21,6 +21,8 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 
 ## 🆕 What's new in 1.7
 
+- 🪑 **No more breaks at an empty desk**: if you've stepped away when a break is due, Blinky waits for you instead of starting it. Mouse jigglers no longer make it think you're there.
+- ⏱️ **Time away counts fairly**: a short lock or sleep no longer wipes the hour that leads to your stretch break.
 - 🎧 **Calls and films aren't rest**: sitting through a long call or film without typing no longer resets your break countdown, so the next break still comes on time.
 - 🌙 **Ramadan Isha** (Umm al-Qura): the later Isha now starts on the first night of Ramadan and ends on the eve of Eid, since the Islamic day begins at sunset.
 - 🕌 **No late "It's time"**: if a call outlasts the adhan by more than 10 minutes, Blinky skips the card instead of announcing a prayer that started long ago.
@@ -38,8 +40,9 @@ New here? See [how to install Blinky](#-install-on-your-mac).
 - 🌫️ **Calm break screen** on every display: blurred background, countdown ring and a random joke.
 - 🧘 **Stretch break** of 5 minutes, at the first break after an hour of screen time (every second break if yours are hourly).
 - 🎬 **Never interrupts** full-screen video, slideshows or calls (Zoom, Teams, FaceTime, Webex, Slack).
-- ⏸️ **Pauses by itself** when your Mac sleeps, the screen locks, or you step away.
-- 👋 **Asks "Are you still here?"** after 3 minutes without mouse or keyboard. Move the mouse or press a key to say yes; after 30 seconds without an answer Blinky pauses, then resumes by itself when you're back. Away for 5 minutes or more counts as rest, so the countdown starts over. A call or full-screen film without input doesn't count.
+- ⏸️ **Pauses by itself** when your Mac sleeps, the screen locks, the screen saver starts, someone else logs in, or you step away. Waking a Mac that's still locked doesn't count as coming back.
+- 🪑 **Never starts a break at an empty desk**: if a break is due and you haven't touched the mouse or keyboard for 8 seconds, Blinky asks "Are you still here?" and waits. Your next touch starts the break. Mouse jigglers don't fool it; only apps that fake key presses can.
+- 👋 **Asks "Are you still here?"** after 3 minutes without mouse or keyboard. Move the mouse or press a key to say yes; after 30 seconds without an answer Blinky pauses, then resumes by itself when you're back. Away for 5 minutes or more counts as rest, so the countdown starts over. Away for 3.5 to 5 minutes counts as your eye break if one was due within a minute; a stretch still comes later. When the Mac was asleep or locked, a break's length away is enough for an eye break. A call or full-screen film without input doesn't count.
 - 🕌 **Prayer reminders** (optional, off by default): a notification when each prayer begins, a gentle check-in, and one last reminder before its time ends. Say "I prayed" once and Blinky stays quiet until the next one.
 - 🌍 **English and Arabic**: follows your Mac's language (or set it per app in System Settings › General › Language & Region). Arabic is right-to-left and uses the thmanyah sans typeface.
 - 🔒 **Private**: no account, no tracking, no internet. Everything stays on your Mac.
@@ -215,7 +218,7 @@ Quit Blinky and drag **Blinky.app** from **Applications** to the Trash.
 xcodebuild -project Blinky.xcodeproj -scheme Blinky -derivedDataPath build test
 ```
 
-The tests cover the timer logic (warning, break, typing hold, idle question and pause, stretch break, snooze), the streak,
+The tests cover the timer logic (warning, break, typing hold, idle question and pause, leaving at any point, stretch break, snooze), the streak,
 and that every message stays one short line. They also cover the prayer reminders: which one is due, and the calculated times
 against published timetables for Cairo, Makkah and London, including Ramadan's later Isha at Umm al-Qura.
 
@@ -235,7 +238,7 @@ system font.
 |---|---|
 | `Blinky/BreakClock.swift` | Timer and streak logic (unit tested) |
 | `Blinky/AppModel.swift` | The app's brain: tick, sleep/lock/idle, breaks, snooze, sounds |
-| `Blinky/FocusGuard.swift` | Detects full-screen video, slideshows and calls |
+| `Blinky/FocusGuard.swift` | Detects full-screen video, slideshows and calls, and your last real input |
 | `Blinky/PrayerClock.swift` | Which prayer reminder is due (unit tested) |
 | `Blinky/PrayerTimetable.swift` | Prayer times, calculated on the Mac (unit tested) |
 | `Blinky/PrayerScene.swift` | The illustrated prayer cards: skies, mosque and what moves when |

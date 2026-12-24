@@ -45,3 +45,27 @@ enum FocusGuard {
         }
     }
 }
+
+/// When you last touched the Mac yourself. The system's idle time can't say: a mouse jiggler resets it,
+/// even the hardware-only one. Its events carry its process ID, though, and real ones carry 0.
+final class InputWatch {
+    private var lastTouch = Date()
+
+    init() {
+        let mouse: NSEvent.EventTypeMask = [
+            .mouseMoved, .leftMouseDown, .rightMouseDown, .otherMouseDown, .leftMouseDragged, .rightMouseDragged,
+            .otherMouseDragged, .scrollWheel, .gesture, .magnify, .swipe,
+        ]
+        let see = { [weak self] (event: NSEvent) in
+            if let e = event.cgEvent, Self.isReal(e) { self?.lastTouch = Date() }
+        }
+        // Mouse events need no permission. The app watches for its whole life, so the monitors are never removed.
+        _ = NSEvent.addGlobalMonitorForEvents(matching: mouse, handler: see)
+        _ = NSEvent.addLocalMonitorForEvents(matching: mouse) { see($0); return $0 }  // Blinky's own windows
+    }
+
+    // shortcut: fake key presses still count, since seeing who sent a key needs the Input Monitoring permission.
+    var idleSeconds: TimeInterval { min(max(0, Date().timeIntervalSince(lastTouch)), AppModel.secondsSinceTyping()) }
+
+    static func isReal(_ event: CGEvent) -> Bool { event.getIntegerValueField(.eventSourceUnixProcessID) == 0 }
+}
