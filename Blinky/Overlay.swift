@@ -291,12 +291,17 @@ private struct GlassButtonStyle: ButtonStyle {
 
 enum PeekStyle: Equatable {
     case warning
-    case question
+    case question(breakDue: Bool)
     case reply(BlinkyView.Mood)
     case prayer(PrayerScene)  // the larger illustrated card
 
     var isPrayer: Bool {
         if case .prayer = self { true } else { false }
+    }
+    var isQuestion: Bool { hint != nil }
+    var hint: String? {
+        guard case .question(let breakDue) = self else { return nil }
+        return breakDue ? Messages.breakReadyHint : Messages.stillThereHint
     }
 
     /// Blinky gets drowsier the more you snooze.
@@ -347,7 +352,7 @@ final class PeekController {
         self.style = style
         self.state = state
 
-        let speak = DispatchWorkItem { announce(style == .question ? text + " " + Messages.stillThereHint : text) }  // as the words land
+        let speak = DispatchWorkItem { announce([text, style.hint].compactMap { $0 }.joined(separator: " ")) }  // as the words land
         announceWork = speak
         var waits = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         if style.isPrayer { waits = false }
@@ -441,13 +446,13 @@ struct PeekView: View {
     private var bubble: some View {
         let visible = state.visible
         return VStack(spacing: 0) {
-            if style == .question, let url = Bundle.main.url(forResource: "still-there", withExtension: "mp4") {
+            if style.isQuestion, let url = Bundle.main.url(forResource: "still-there", withExtension: "mp4") {
                 LoopingVideo(url: url)
                     .frame(width: 352, height: 198)
                     .accessibilityHidden(true)
             }
             HStack(spacing: 10) {
-                if style != .question {
+                if !style.isQuestion {
                     BlinkyView(mood: mood, size: 48)
                         .scaleEffect(x: Font.isArabic ? -1 : 1)
                         .offset(y: visible || reduceMotion ? 0 : 34)
@@ -460,8 +465,8 @@ struct PeekView: View {
                         .font(.blinky(14, .semibold))
                         .foregroundStyle(Color.ink)
                     if style == .warning { dots }
-                    if style == .question {
-                        Text(Messages.stillThereHint)
+                    if let hint = style.hint {
+                        Text(hint)
                             .font(.blinky(12))
                             .foregroundStyle(Color.inkSoft)
                     }
@@ -470,10 +475,10 @@ struct PeekView: View {
                 .opacity(visible || reduceMotion ? 1 : 0)
                 .animation(reduceMotion ? nil : visible ? Motion.outExpo(0.18).delay(0.42) : Motion.outExpo(0.15), value: visible)
             }
-            .padding(.leading, style == .question ? 16 : 8)
+            .padding(.leading, style.isQuestion ? 16 : 8)
             .padding(.trailing, 16)
-            .padding(.vertical, style == .question ? 12 : 8)
-            .frame(width: style == .question ? 352 : nil, alignment: .leading)  // as wide as the video
+            .padding(.vertical, style.isQuestion ? 12 : 8)
+            .frame(width: style.isQuestion ? 352 : nil, alignment: .leading)  // as wide as the video
             if style == .warning { strip }
         }
         .fixedSize()

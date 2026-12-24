@@ -48,6 +48,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         log.notice("menu opened")
+        if model.clock.isIdle { model.tick() }  // opening the menu is coming back, so don't say we're waiting for you
         menu.removeAllItems()
         menu.addItem(header())
         menu.addItem(.separator())

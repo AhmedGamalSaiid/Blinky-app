@@ -11,6 +11,8 @@ struct BreakClock {
     var askAfter: TimeInterval = 3 * 60    // no input for this long: hold the countdown and ask
     var idleLimit: TimeInterval = 3.5 * 60  // no answer: pause
     var restLimit: TimeInterval = 5 * 60   // away this long counts as rest
+    var presence: TimeInterval = 8         // a due break needs input this recent; under the 10 s heads-up, so leaving as it shows is caught
+    var soon: TimeInterval = 60            // a break this close when you were away past `idleLimit` was taken while away
     var typingGrace: TimeInterval = 2
     var maxTypingWait: TimeInterval = 30
 
@@ -47,12 +49,14 @@ struct BreakClock {
         return 0
     }
 
-    /// `sinceTyping` is seconds since the last key press: a due break holds while you type, up to `maxTypingWait`.
+    /// `idle` is seconds since the last input, `sinceTyping` since the last key press: a due break holds while you type,
+    /// up to `maxTypingWait`, and until there's a recent sign of you. During a call or film (`focused`) it's due regardless.
     mutating func advance(by dt: TimeInterval, idle: TimeInterval, sinceTyping: TimeInterval = .infinity,
-                          longBreaks: Bool = true) -> Event? {
-        if idle >= askAfter {
-            rested = idle >= restLimit
-            if idle >= idleLimit {
+                          focused: () -> Bool = { false }, longBreaks: Bool = true) -> Event? {
+        let counted = countedIdle(idle, focused: focused)
+        if counted >= askAfter {
+            rested = counted >= restLimit
+            if counted >= idleLimit {
                 isIdle = true
             } else if !asked {
                 asked = true
@@ -60,10 +64,14 @@ struct BreakClock {
             }
             return nil
         }
+        if asked && remaining <= 0 && idle >= presence { return nil }  // no answer yet: the due break keeps waiting
         if isIdle || asked {
-            isIdle = false
-            asked = false
-            if rested { restartFresh() }  // otherwise carry on where we left off
+            if rested {
+                restartFresh()
+            } else if isIdle && remaining <= soon {
+                finishBreak(long: false)  // long enough for the eyes, not for a stretch
+            }  // otherwise carry on where we left off
+            clearIdle()
             return .cameBack
         }
         let wasDue = remaining <= 0
@@ -72,6 +80,10 @@ struct BreakClock {
         if remaining <= 0 {
             if wasDue { typingWait += dt }
             if sinceTyping < typingGrace && typingWait < maxTypingWait { return nil }
+            if idle >= presence && !focused() {
+                asked = true
+                return .stillThere
+            }
             return .breakDue(long: longBreaks && hadShortBreak && activeSinceLongBreak >= longBreakEvery)
         }
         if !warned && remaining <= warningLead {
@@ -81,7 +93,19 @@ struct BreakClock {
         return nil
     }
 
-    /// After sleep, lock or 5+ idle minutes the eyes already rested, so both counters start over.
+    /// Back from sleep, a lock or the screen saver. Nobody was reading, so even a break's length counts as an eye break.
+    mutating func returned(after away: TimeInterval, breakLength: TimeInterval) {
+        clearIdle()
+        if away >= restLimit { restartFresh() } else if away >= breakLength { finishBreak(long: false) }
+    }
+
+    private mutating func clearIdle() {
+        isIdle = false
+        asked = false
+        rested = false
+    }
+
+    /// After 5+ minutes away the eyes already rested, so both counters start over.
     mutating func restartFresh() {
         startCycle()
         activeSinceLongBreak = 0
@@ -98,6 +122,26 @@ struct BreakClock {
         startCycle()
         hadShortBreak = !long
         if long { activeSinceLongBreak = 0 }
+    }
+}
+
+/// Times when nobody can be looking at the screen. They overlap, so waking up doesn't end a lock.
+struct Absence {
+    enum Reason: CaseIterable { case asleep, locked, screenSaver, switchedOut }
+
+    private(set) var reasons: Set<Reason> = []
+    private(set) var since = Date.distantPast
+
+    mutating func begin(_ reason: Reason, at start: Date) {
+        if reasons.isEmpty { since = start }
+        reasons.insert(reason)
+    }
+
+    /// How long you were away, once the last reason is gone.
+    mutating func end(_ ended: Set<Reason>, at now: Date) -> TimeInterval? {
+        guard !reasons.isDisjoint(with: ended) else { return nil }
+        reasons.subtract(ended)
+        return reasons.isEmpty ? max(0, now.timeIntervalSince(since)) : nil
     }
 }
 

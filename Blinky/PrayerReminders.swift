@@ -127,7 +127,7 @@ final class PrayerReminders: NSObject {
     }
 
     /// A wake just before the lock screen appears can look like a return.
-    private static var screenIsLocked: Bool {
+    static var screenIsLocked: Bool {
         (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
     }
 
