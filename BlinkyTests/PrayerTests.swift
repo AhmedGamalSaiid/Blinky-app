@@ -68,6 +68,32 @@ struct PrayerClockTests {
         #expect(c.releaseCard(at: noon + 60) == nil)
     }
 
+    /// The bug: the check-in's card came and went at an empty desk, and was never shown again.
+    @Test func cardWaitsForSomeoneToBeThere() {
+        var c = clock()
+        c.holdCard(.checkIn, for: c.windows[0])
+        #expect(c.releaseCard(at: noon + 30 * 60, idle: 60) == nil)
+        #expect(c.hasHeldCard)
+        #expect(c.releaseCard(at: noon + 34 * 60, idle: 1)?.step == .checkIn)
+        #expect(!c.hasHeldCard)
+    }
+
+    @Test func cardCutShortByABreakComesBackUnlessAnswered() {
+        var c = clock()
+        let w = c.windows[0]
+        c.holdCard(.checkIn, for: w)
+        _ = c.releaseCard(at: noon + 30 * 60)
+        c.reholdCard()
+        #expect(c.releaseCard(at: noon + 31 * 60)?.step == .checkIn)
+        c.reholdCard()
+        c.setPrayed(true, for: w)
+        #expect(c.releaseCard(at: noon + 32 * 60) == nil)
+        c.setPrayed(false, for: w)
+        c.dropCard()  // "Not yet"
+        c.reholdCard()
+        #expect(!c.hasHeldCard)
+    }
+
     @Test func maghribAndFridayHaveTheirOwnCheckIn() {
         var maghrib = clock(.maghrib, minutes: 80)
         #expect(run(&maghrib) == ["adhan@0", "checkIn@20", "lastCall@60"])
@@ -291,6 +317,21 @@ struct PrayerCopyTests {
         }
         #expect(Messages.Prayers.lastCall(sample(.asr), at: sample(.asr).end - 70).contains("About 1 minute left"))
         #expect(Messages.Prayers.question(sample(.dhuhr, friday: true)) == "Have you prayed Jumu'ah?")
+    }
+
+    @Test func nextPrayerSaysHowLongIsLeft() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func left(_ seconds: Double, _ locale: String) -> String {
+            Messages.Prayers.timeLeft(until: start, at: start - seconds, locale: Locale(identifier: locale))
+        }
+        #expect(left(72 * 60, "en_US") == "1 hour, 12 minutes")
+        #expect(left(59 * 60 + 1, "en_US") == "1 hour")  // rounded up
+        #expect(left(3, "en_US") == "1 minute")
+        #expect(left(125 * 60, "ar@numbers=latn") == "ساعتان و5 دقائق")
+        #expect(Messages.Prayers.next(sample(.asr), at: start - 45 * 60).hasSuffix("(45 minutes left)"))
+        let ar = try #require(Bundle.main.path(forResource: "ar", ofType: "lproj").flatMap(Bundle.init(path:)))
+        let line = String(format: ar.localizedString(forKey: "Next: %@ at %@ (%@ left)", value: nil, table: nil), "العصر", "2:47 م", "45 دقيقة")
+        #expect(line == "الصلاة القادمة: العصر الساعة 2:47 م (متبقي 45 دقيقة)")
     }
 
     @Test func defaultMethodFollowsTheRegion() {

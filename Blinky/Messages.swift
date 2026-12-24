@@ -93,6 +93,14 @@ enum Messages {
         static func time(_ date: Date) -> String {
             date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .blinky))
         }
+        static func next(_ w: PrayerWindow, at now: Date) -> String {
+            String(localized: "Next: \(name(w)) at \(time(w.start)) (\(timeLeft(until: w.start, at: now)) left)")
+        }
+        /// "2 hours, 5 minutes", rounded up so it never says 0.
+        static func timeLeft(until date: Date, at now: Date, locale: Locale = .blinky) -> String {
+            let minutes = max(1, (date.timeIntervalSince(now) / 60).rounded(.up))
+            return Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .wide).locale(locale))
+        }
         static func question(_ w: PrayerWindow) -> String { String(localized: "Have you prayed \(name(w))?") }
         static func ends(_ w: PrayerWindow) -> String {
             String(localized: "\(name(w)) ends at \(time(w.end)).")

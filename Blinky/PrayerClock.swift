@@ -39,10 +39,13 @@ struct PrayerClock {
     static let adhanGrace: TimeInterval = 10 * 60
     /// A check-in this close to the last call is dropped. Also covers windows too short for both.
     static let minimumGap: TimeInterval = 10 * 60
+    /// A card needs input this recent. It only stays 30 seconds, so at an empty desk nobody would see it.
+    static let presence: TimeInterval = 8
 
     var windows: [PrayerWindow] = []
     private(set) var records: [Record] = []
     private var held: (window: PrayerWindow, step: PrayerStep)?
+    private var released: (window: PrayerWindow, step: PrayerStep)?  // the last card shown, in case something cuts it short
 
     init(records: [Record] = []) { self.records = records }
 
@@ -63,15 +66,19 @@ struct PrayerClock {
         return now < w.start + Self.adhanGrace ? .adhan : nil
     }
 
-    /// The card waits for a call or film to end, then shows only the latest reminder, if that prayer is still open.
+    /// The card waits for you, and for a call or film to end, then shows only the latest reminder, if that prayer is still open.
     mutating func holdCard(_ step: PrayerStep, for window: PrayerWindow) { held = (window, step) }
     var hasHeldCard: Bool { held != nil }
-    mutating func dropCard() { held = nil }
-    mutating func releaseCard(at now: Date) -> (window: PrayerWindow, step: PrayerStep)? {
+    mutating func dropCard() { (held, released) = (nil, nil) }
+    /// A break or a lock took the screen while the card was up: show it again afterwards.
+    mutating func reholdCard() { held = held ?? released }
+    mutating func releaseCard(at now: Date, idle: TimeInterval = 0) -> (window: PrayerWindow, step: PrayerStep)? {
+        guard idle < Self.presence else { return nil }
         defer { held = nil }
         guard let held, current(at: now)?.key == held.window.key, !isPrayed(held.window) else { return nil }
         // Like due(): "It's time for Dhuhr" only makes sense shortly after the adhan.
         if held.step == .adhan && now >= held.window.start + Self.adhanGrace { return nil }
+        released = held
         return held
     }
 

@@ -82,7 +82,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             menu.addItem(action(String(localized: "Time zone changed. Update prayer location…")) { $0.showSettings() })
         }
         let next = prayers.clock.next(at: now)
-        let line = next.map { String(localized: "Next: \(Messages.Prayers.name($0)) at \(Messages.Prayers.time($0.start))") }
+        let line = next.map { Messages.Prayers.next($0, at: now) }
         menu.addItem(NSMenuItem(title: line ?? String(localized: "Can't calculate prayer times here"), action: nil, keyEquivalent: ""))
         if let current = prayers.clock.current(at: now) {
             let name = Messages.Prayers.name(current)

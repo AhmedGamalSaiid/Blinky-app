@@ -1209,12 +1209,12 @@
         }
       }
     },
-    "Next: %@ at %@": {
+    "Next: %@ at %@ (%@ left)": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الصلاة القادمة: %1$@ الساعة %2$@"
+            "value": "الصلاة القادمة: %1$@ الساعة %2$@ (متبقي %3$@)"
           }
         }
       }
