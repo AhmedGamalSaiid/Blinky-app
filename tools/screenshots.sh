@@ -1,6 +1,6 @@
 #!/bin/sh
 # Launches the Debug build in each state and captures only Blinky's own windows into screenshots/.
-# Usage: tools/screenshots.sh [scene ...]   scenes: onboarding1-3 settings break done stretch warning question prayer-card snooze menubar
+# Usage: tools/screenshots.sh [scene ...]   scenes: onboarding1-3 settings break done stretch warning question prayer-card snooze menubar menu
 set -e
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
@@ -33,6 +33,7 @@ for s in $scenes; do case $s in
   question)    shot $s 3.5 "" -demo question ;;
   prayer-card) shot $s 5 "" -prayers NO -demo prayer -demoScene checkIn -demoSeconds 30 ;;
   snooze)      shot $s 2.5 "" -demo snooze ;;
+  menu)        shot $s 1.8 101 -demo menu ;;  # the menu only stays open for a moment
   menubar)     launch -workInterval 1200; sleep 2; screencapture -x -R 1110,0,80,33 "$OUT/menubar.png"; echo "$OUT/menubar.png  (crop: adjust -R to where your menu bar puts Blinky)" ;;
 esac; done
 pkill -x Blinky || true

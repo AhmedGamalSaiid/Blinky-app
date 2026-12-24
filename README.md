@@ -22,6 +22,8 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 ## 🆕 What's new in 1.7
 
 - 🪑 **No more breaks at an empty desk**: if you've stepped away when a break is due, Blinky waits for you instead of starting it. Mouse jigglers no longer make it think you're there.
+- 🕌 **No more missed prayer reminders**: a prayer card now waits until you're really at your Mac, even with a mouse jiggler running, and comes back if a break or a lock cuts it short.
+- ⏳ **Time left until the next prayer**, next to its time in the menu.
 - ⏱️ **Time away counts fairly**: a short lock or sleep no longer wipes the hour that leads to your stretch break.
 - 🎧 **Calls and films aren't rest**: sitting through a long call or film without typing no longer resets your break countdown, so the next break still comes on time.
 - 🌙 **Ramadan Isha** (Umm al-Qura): the later Isha now starts on the first night of Ramadan and ends on the eve of Eid, since the Islamic day begins at sunset.
@@ -176,7 +178,8 @@ Turn on **Prayer reminders** in Settings, then choose **Use my location** or ent
 
 Answer **Yes, I prayed** at any point, or mark it from the menu (you can undo it there), and the rest are skipped.
 Each one is a notification plus an illustrated card, with Blinky in a cap with prayer beads and a mat. The card stays for
-30 seconds; click it to close it. If you were away, you only get the one that still fits. During calls and full-screen
+30 seconds; click it to close it. It waits for a touch of the mouse or keyboard, so it never plays to an empty desk, and returns
+if a break or a lock interrupts it. If you were away, you only get the one that still fits. During calls and full-screen
 video it's a silent notification, and the card waits until you're done.
 
 Times are calculated on your Mac with the method used in your region. Mosques can differ by a few minutes, so

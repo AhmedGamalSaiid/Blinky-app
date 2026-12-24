@@ -85,7 +85,8 @@ final class PrayerReminders: NSObject {
     // MARK: Loop
 
     /// Called every second. `busy` is a break on screen, sleep or lock: hold, then show only what still fits.
-    func tick(busy: Bool, idle: Bool) {
+    /// `idle` is seconds since you last touched the Mac yourself; from `awayAfter` on, even the notification waits.
+    func tick(busy: Bool, idle: TimeInterval, awayAfter: TimeInterval) {
         guard Prefs.prayers else {
             if isOn { stop() }
             return
@@ -103,14 +104,14 @@ final class PrayerReminders: NSObject {
         let due = clock.due(at: now)
         guard !busy, due != nil || clock.hasHeldCard, !Self.screenIsLocked else { return }
         let deferring = FocusGuard.shouldDefer()
-        if idle && !deferring { return }  // nobody there. During a film or call, no input doesn't mean away.
+        if idle >= awayAfter && !deferring { return }  // nobody there. During a film or call, no input doesn't mean away.
         if let due {
             clock.markShown(due.step, for: due.window)
             save()
             post(due.step, for: due.window, at: now, quietly: deferring)
             clock.holdCard(due.step, for: due.window)
         }
-        if !deferring, let card = clock.releaseCard(at: now) {
+        if !deferring, let card = clock.releaseCard(at: now, idle: idle) {
             onRemind(Messages.Prayers.hint(card.step, card.window, at: now), PrayerScene(step: card.step, card.window))
         }
     }
@@ -139,6 +140,8 @@ final class PrayerReminders: NSObject {
 
     /// Already answered, so the card waiting for a call to end has nothing left to ask.
     func notYet() { clock.dropCard() }
+
+    func cardInterrupted() { clock.reholdCard() }
 
     func setPrayed(_ prayed: Bool, for window: PrayerWindow) {
         clock.setPrayed(prayed, for: window)

@@ -31,9 +31,16 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         item.button?.setAccessibilityLabel("Blinky")
         let menu = NSMenu()
         menu.delegate = self
+        // The app's language can differ from the Mac's, and menus only follow the Mac's.
+        menu.userInterfaceLayoutDirection = Font.isArabic ? .rightToLeft : .leftToRight
         if Font.isArabic { menu.font = NSFont(name: Font.thmanyah(.regular), size: NSFont.menuFont(ofSize: 0).pointSize) }
         item.menu = menu
         refreshButton()
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "demo") == "menu" {  // for tools/screenshots.sh
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.item.button?.performClick(nil) }
+        }
+        #endif
     }
 
     /// Redraws the icon and "12m" whenever the model changes them.
@@ -59,6 +66,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             let pause = NSMenuItem(title: String(localized: "Pause"), action: nil, keyEquivalent: "")
             pause.submenu = NSMenu()
             pause.submenu?.font = menu.font
+            pause.submenu?.userInterfaceLayoutDirection = menu.userInterfaceLayoutDirection
             pause.submenu?.addItem(action(String(localized: "For 30 minutes")) { $0.pause(for: 30 * 60) })
             pause.submenu?.addItem(action(String(localized: "For 1 hour")) { $0.pause(for: 60 * 60) })
             pause.submenu?.addItem(action(String(localized: "Until resumed")) { $0.pause(for: nil) })
@@ -82,8 +90,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             menu.addItem(action(String(localized: "Time zone changed. Update prayer location…")) { $0.showSettings() })
         }
         let next = prayers.clock.next(at: now)
-        let line = next.map { String(localized: "Next: \(Messages.Prayers.name($0)) at \(Messages.Prayers.time($0.start))") }
-        menu.addItem(NSMenuItem(title: line ?? String(localized: "Can't calculate prayer times here"), action: nil, keyEquivalent: ""))
+        let line = next.map { Messages.Prayers.next($0, at: now) }
+        menu.addItem(info(line ?? String(localized: "Can't calculate prayer times here")))
         if let current = prayers.clock.current(at: now) {
             let name = Messages.Prayers.name(current)
             let prayed = prayers.clock.isPrayed(current)
@@ -104,14 +112,30 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private func header() -> NSMenuItem {
         let mood: BlinkyView.Mood = model.isPaused ? .asleep
             : model.clock.isIdle || model.clock.progress > 2.0 / 3 ? .sleepy(0.62) : .idle
-        let view = NSHostingView(rootView: MenuHeaderView(
+        return hosted(MenuHeaderView(
             status: model.statusLine, streak: model.streakLine, progress: model.clock.progress,
-            paused: model.isPaused, mood: mood).blinkyLanguage())
+            paused: model.isPaused, mood: mood),
+            label: [model.statusLine, model.streakLine].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    /// A line to read, not click. A disabled item would be dimmed until it's unreadable on the menu's glass.
+    private func info(_ text: String) -> NSMenuItem {
+        hosted(Text(text)
+            .font(.blinky(NSFont.menuFont(ofSize: 0).pointSize, design: .default))
+            .foregroundStyle(.primary.opacity(0.8))
+            .fixedSize()
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+            .accessibilityHidden(true), label: text)
+    }
+
+    private func hosted(_ content: some View, label: String) -> NSMenuItem {
+        let view = NSHostingView(rootView: content.blinkyLanguage())
         view.frame.size = view.fittingSize
         view.autoresizingMask = .width
         view.setAccessibilityElement(true)
         view.setAccessibilityRole(.staticText)
-        view.setAccessibilityLabel([model.statusLine, model.streakLine].compactMap { $0 }.joined(separator: ", "))
+        view.setAccessibilityLabel(label)
         let i = NSMenuItem()
         i.view = view
         i.isEnabled = false
@@ -138,7 +162,7 @@ struct MenuHeaderView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HorizonScene(progress: progress, dark: paused || scheme == .dark, rtl: Font.isArabic, still: true, arcDrop: 200)
+            HorizonScene(progress: progress, dark: paused || scheme == .dark, rtl: Font.isArabic, still: true, arcDrop: 280)
                 .frame(height: 92)
                 .overlay(alignment: .bottomTrailing) {
                     BlinkyView(mood: mood, size: 74, drifting: false)
@@ -150,18 +174,18 @@ struct MenuHeaderView: View {
                 .padding(.bottom, 4)
             Text(status)
                 .font(.blinky(13, .bold))
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 8)
             if let streak {
                 Text(streak)
                     .font(.blinky(12))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 6)
+                    .foregroundStyle(.primary.opacity(0.8))  // .secondary fades out on the menu's glass
+                    .padding(.horizontal, 8)
             }
         }
         .padding(.horizontal, 8)
         .padding(.top, 2)
         .padding(.bottom, 4)
-        .frame(width: 280, alignment: .leading)
+        .frame(minWidth: 280, maxWidth: .infinity, alignment: .leading)  // a long item can widen the menu
         .accessibilityHidden(true)  // the hosting view speaks for it
     }
 }

@@ -155,7 +155,7 @@ final class AppModel {
 
     func startBreak(long: Bool = false) {
         guard session == nil else { return }
-        peek.hide()
+        clearPeek()
         let title = Say.breakTitle(long: long)
         let session = BreakSession(long: long, length: long ? 300 : Prefs.breakLength, title: title)
         self.session = session
@@ -187,7 +187,7 @@ final class AppModel {
 
     func pause(for seconds: TimeInterval?) {
         pausedUntil = seconds.map { Date() + $0 } ?? .distantFuture
-        peek.hide()
+        if peek.style?.isPrayer != true { peek.hide() }  // Pause is for breaks only
         updateIcon()
     }
 
@@ -255,7 +255,7 @@ final class AppModel {
 
         // Before the early returns: Pause is for breaks only, and a held reminder catches up after the break.
         prayers.tick(busy: session != nil || !absence.reasons.isDisjoint(with: [.asleep, .locked]),
-                     idle: Self.idleSeconds() >= clock.restLimit)
+                     idle: idle, awayAfter: clock.restLimit)
         if session != nil { return }
         if let pausedUntil {
             if now >= pausedUntil { resume() }
@@ -362,11 +362,6 @@ final class AppModel {
 
     // MARK: System
 
-    /// Any input, even posted by software. Breaks use `InputWatch` instead.
-    static func idleSeconds() -> TimeInterval {
-        CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
-    }
-
     private static var sessionIsVisible: Bool {
         let session = CGSessionCopyCurrentDictionary() as? [String: Any]
         return session?[kCGSessionOnConsoleKey] as? Bool ?? true && !PrayerReminders.screenIsLocked
@@ -397,10 +392,16 @@ final class AppModel {
         }
     }
 
+    /// Something else takes the screen. A prayer card comes back afterwards, since its reminder is never repeated.
+    private func clearPeek() {
+        if peek.style?.isPrayer == true { prayers.cardInterrupted() }
+        peek.hide()
+    }
+
     private func wentAway(_ reason: Absence.Reason) {
         // The silence that led here was time away too, unless it was a call or film.
         absence.begin(reason, at: Date() - clock.countedIdle(input.idleSeconds, focused: FocusGuard.shouldDefer))
-        peek.hide()
+        clearPeek()
         if session != nil { closeOverlay() }
     }
 
