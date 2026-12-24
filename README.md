@@ -19,17 +19,12 @@ Blinky gets sleepier as your break gets closer, then gives you a calm break with
 
 ---
 
-## 🆕 What's new in 1.7
+## 🆕 What's new in 1.8
 
-- 🪑 **No more breaks at an empty desk**: if you've stepped away when a break is due, Blinky waits for you instead of starting it. Mouse jigglers no longer make it think you're there.
 - 🕌 **No more missed prayer reminders**: a prayer card now waits until you're really at your Mac, even with a mouse jiggler running, and comes back if a break or a lock cuts it short.
 - ⏳ **Time left until the next prayer**, next to its time in the menu.
-- ⏱️ **Time away counts fairly**: a short lock or sleep no longer wipes the hour that leads to your stretch break.
-- 🎧 **Calls and films aren't rest**: sitting through a long call or film without typing no longer resets your break countdown, so the next break still comes on time.
-- 🌙 **Ramadan Isha** (Umm al-Qura): the later Isha now starts on the first night of Ramadan and ends on the eve of Eid, since the Islamic day begins at sunset.
-- 🕌 **No late "It's time"**: if a call outlasts the adhan by more than 10 minutes, Blinky skips the card instead of announcing a prayer that started long ago.
-- 🔔 **Prayer chime**: Blinky now asks for notification sound along with alerts. Allowed notifications before? Turn on sound for Blinky in System Settings › Notifications.
-- 🕌 **Prayer cards** (since 1.6): Blinky puts on a prayer cap and brings beads and a mat, and waits until your call or film is over.
+- 🌍 **A proper Arabic menu**: it now lays out right to left even when your Mac is in another language, and the streak and next prayer lines are easier to read.
+- 🪑 **No more breaks at an empty desk** (since 1.7): if you've stepped away when a break is due, Blinky waits for you instead of starting it.
 
 New here? See [how to install Blinky](#-install-on-your-mac).
 
